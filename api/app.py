@@ -168,8 +168,29 @@ def create_app():
     # middleware.auth_middleware.validate_pepper_config so the boot
     # check, the request-time hasher, and the admin issuance hasher
     # all apply the same rule.
-    from middleware.auth_middleware import validate_pepper_config
+    from middleware.auth_middleware import auth_disabled, validate_pepper_config
     validate_pepper_config(os.getenv("SENTRY_TOKEN_PEPPER"))
+
+    # Development-only auth bypass guard: SENTRY_DISABLE_AUTH=true makes
+    # @require_auth run every request as the first active ADMIN user (no
+    # login screen). It is a local-dev / sandbox convenience switch and
+    # is NEVER allowed in production -- refuse to boot when the flag is
+    # combined with FLASK_ENV=production so a stray env var cannot ship
+    # an unauthenticated deployment.
+    auth_bypass_active = auth_disabled()
+    if auth_bypass_active and os.getenv("FLASK_ENV", "").strip().lower() == "production":
+        raise RuntimeError(
+            "SENTRY_DISABLE_AUTH=true is not allowed with FLASK_ENV=production. "
+            "The auth bypass is a local-development switch; unset it or set "
+            "FLASK_ENV=development."
+        )
+    if auth_bypass_active:
+        logger.critical(
+            "SENTRY_DISABLE_AUTH=true: authentication is DISABLED. Every "
+            "@require_auth route runs as the first active ADMIN user. "
+            "Development use only -- never set this in production."
+        )
+    app.config["AUTH_DISABLED"] = auth_bypass_active
 
     # #238: pre-#238, validate_or_die() ran ONLY in the dispatcher
     # container (WebhookDispatcher.run). The api container reads

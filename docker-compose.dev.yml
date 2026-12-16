@@ -13,6 +13,16 @@ services:
     volumes:
       - ./api:/app
       - ./db:/db
+    environment:
+      # Dev convenience: bypass login so the admin panel lands straight on
+      # the dashboard (no login screen). The base compose file sets
+      # FLASK_ENV=production via ${FLASK_ENV}; the boot guard refuses
+      # SENTRY_DISABLE_AUTH=true + FLASK_ENV=production, so the dev overlay
+      # also flips FLASK_ENV to development. This file is never used for
+      # production. Set SENTRY_DISABLE_AUTH=false to exercise the login
+      # flow instead.
+      FLASK_ENV: development
+      SENTRY_DISABLE_AUTH: ${SENTRY_DISABLE_AUTH:-true}
 
   celery-worker:
     volumes:

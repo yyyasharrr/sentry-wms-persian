@@ -6,6 +6,9 @@ venv/
 .venv/
 *.egg-info/
 
+# Local dev runner artifacts (scripts/local-dev.sh): built pgcrypto shim etc.
+.local-dev/
+
 # Node
 node_modules/
 

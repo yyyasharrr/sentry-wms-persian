@@ -194,6 +194,12 @@ def logout():
 @require_auth
 @with_db
 def me():
+    # Development-only auth bypass (SENTRY_DISABLE_AUTH=true). The
+    # synthetic dev-admin payload has no session and the deployment may
+    # still carry the fresh-install must_change_password flag; report it
+    # as false so the admin SPA lands on the dashboard instead of the
+    # forced-change screen.
+    dev_bypass = bool(g.current_user.get("auth_disabled"))
     user_id = g.current_user["user_id"]
     row = g.db.execute(
         text(
@@ -253,7 +259,11 @@ def me():
         "allowed_pages": allowed_pages,
         "allowed_overrides": allowed_overrides,
         "require_packing": require_packing,
-        "must_change_password": bool(row.must_change_password),
+        # Dev bypass: never force a password change when auth is off.
+        "must_change_password": False if dev_bypass else bool(row.must_change_password),
+        # True only under SENTRY_DISABLE_AUTH=true; the admin SPA uses
+        # this to show a "dev mode" hint and to skip the login screen.
+        "auth_disabled": dev_bypass,
     })
 
 

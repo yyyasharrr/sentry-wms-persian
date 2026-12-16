@@ -257,9 +257,23 @@ export default function TopBar({ forced = false }) {
               <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>{user?.role}</div>
             </div>
             <div className="topbar-dropdown-divider" />
-            <button className="topbar-dropdown-item" onClick={logout}>
-              Logout
-            </button>
+            {user?.auth_disabled ? (
+              // Development-only auth bypass (SENTRY_DISABLE_AUTH=true).
+              // There is no session to end -- /api/auth/me keeps returning
+              // the dev admin -- so replace the dead Logout button with a
+              // visible hint that auth is off.
+              <div
+                className="topbar-dropdown-item"
+                style={{ cursor: 'default', opacity: 0.75, fontSize: 12 }}
+                title="SENTRY_DISABLE_AUTH=true — authentication is disabled for local development"
+              >
+                Dev mode — auth disabled
+              </div>
+            ) : (
+              <button className="topbar-dropdown-item" onClick={logout}>
+                Logout
+              </button>
+            )}
           </div>
         )}
       </div>

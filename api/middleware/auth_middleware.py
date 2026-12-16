@@ -50,9 +50,94 @@ def _extract_token():
     return None, None
 
 
+# ---------------------------------------------------------------------------
+# Development-only auth bypass: SENTRY_DISABLE_AUTH=true
+# ---------------------------------------------------------------------------
+# Local development / sandbox convenience switch. When enabled, every
+# route guarded by @require_auth runs as the first active ADMIN user in
+# the database -- no login screen, no cookie, no bearer token. The
+# synthetic payload carries the same keys a real JWT would (user_id,
+# username, role, warehouse_ids, allowed_pages=None for ADMIN) so all
+# downstream role / warehouse / page-permission checks keep working.
+#
+# This is deliberately NOT a normal feature flag:
+#   - api/app.py refuses to boot with SENTRY_DISABLE_AUTH=true when
+#     FLASK_ENV=production (create_app raises RuntimeError).
+#   - The flag is read from the environment on every request (never
+#     cached at import), so flipping it off restores normal auth
+#     without a code change and tests can toggle it with monkeypatch.
+#   - The bypass covers cookie/bearer user auth (@require_auth) only.
+#     Machine-to-machine routes guarded by @require_wms_token
+#     (/api/v1/events, /api/v1/snapshot, /api/v1/inbound, dockd, pos)
+#     keep requiring a valid X-WMS-Token; connectors do not get a free
+#     pass from a human-facing dev switch.
+#   - /api/auth/me reports auth_disabled=true plus
+#     must_change_password=false so the admin SPA lands straight on the
+#     dashboard instead of the forced-change screen.
+_DISABLE_AUTH_ENV = "SENTRY_DISABLE_AUTH"
+_TRUTHY_VALUES = ("true", "1", "yes")
+
+
+def auth_disabled() -> bool:
+    """True when SENTRY_DISABLE_AUTH is set to a truthy value.
+
+    Read on every call (not cached at module import) so the value is a
+    pure boot-time environment contract and tests can toggle it.
+    """
+    return os.getenv(_DISABLE_AUTH_ENV, "").strip().lower() in _TRUTHY_VALUES
+
+
+def _load_dev_admin(session):
+    """Build a JWT-shaped payload for the first active ADMIN user.
+
+    Returns None when the database has no active ADMIN row; the caller
+    surfaces that as 503 rather than silently falling through to the
+    normal 401 path (a disabled-auth deployment with no admin user is a
+    setup bug worth failing loudly on).
+    """
+    row = session.execute(
+        text(
+            "SELECT user_id, username, full_name, role, warehouse_id, warehouse_ids "
+            "FROM users WHERE role = 'ADMIN' AND is_active = TRUE "
+            "ORDER BY user_id ASC LIMIT 1"
+        )
+    ).fetchone()
+    if row is None:
+        return None
+    return {
+        "user_id": row.user_id,
+        "username": row.username,
+        "full_name": row.full_name,
+        "role": row.role,
+        "warehouse_id": row.warehouse_id,
+        "warehouse_ids": list(row.warehouse_ids) if row.warehouse_ids else [],
+        # ADMIN sentinel: every page key + override key is granted.
+        "allowed_pages": None,
+        "auth_disabled": True,
+        "iat": int(datetime.now(timezone.utc).timestamp()),
+    }
+
+
 def require_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
+        # Development-only bypass (SENTRY_DISABLE_AUTH=true). Must stay
+        # at the very top: before token extraction, CSRF and the DB
+        # re-validation, because there is no session to validate.
+        if auth_disabled():
+            import models.database as _db
+            db = _db.SessionLocal()
+            try:
+                dev_user = _load_dev_admin(db)
+            finally:
+                db.close()
+            if dev_user is None:
+                return jsonify({
+                    "error": "Auth is disabled but no active admin user exists",
+                }), 503
+            g.current_user = dev_user
+            return f(*args, **kwargs)
+
         token, source = _extract_token()
         if not token:
             return jsonify({"error": "Unauthorized"}), 401
