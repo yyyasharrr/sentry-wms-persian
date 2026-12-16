@@ -81,6 +81,23 @@ To skip the forced change (CI, deterministic dev environments), set `ADMIN_PASSW
 docker compose logs db | grep "Admin password"
 ```
 
+### Disabling authentication for local development
+
+For local dev / demos you can skip the login screen entirely with
+`SENTRY_DISABLE_AUTH=true`. Every cookie/bearer route then runs as the
+first active ADMIN user in the database, and the admin panel lands
+straight on the dashboard. The API refuses to boot with this variable
+set while `FLASK_ENV=production`, and the machine-to-machine
+`/api/v1/*` routes (`X-WMS-Token`) are unaffected.
+
+- Docker Compose dev overlay: `docker-compose.dev.yml` turns this on by
+  default (`SENTRY_DISABLE_AUTH=false` to exercise the login flow).
+- No Docker: `scripts/local-dev.sh up` starts PostgreSQL (bundled via
+  `pgserver`, or any local `initdb`/`pg_ctl`), the Flask API on
+  `127.0.0.1:5000`, and the Vite admin on `0.0.0.0:3000`, seeds the demo
+  data, and enables the bypass. See the header of the script for
+  `db`, `api`, `admin`, `down`, `status`, and `seed` subcommands.
+
 ### Demo Data
 
 The default seed includes 1 warehouse, 6 zones, 16 bins, 20 items, 5 POs, and 20 SOs for testing. To start with a clean system:
