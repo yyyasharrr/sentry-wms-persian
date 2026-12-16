@@ -50,7 +50,7 @@ export default function ChangePassword() {
     try {
       sessionStorage.setItem(
         'login_flash_message',
-        'Password changed. Please sign in with your new password.',
+        T('Password changed. Please sign in with your new password.'),
       );
     } catch {
       // Private mode or disabled storage: operator still gets a

@@ -1640,4 +1640,5 @@ export const FA = {
   'HTTP': 'HTTP',
   'http:// is rejected in production. Use https:// or set SENTRY_ALLOW_HTTP_WEBHOOKS=true in dev / CI.': 'http:// در محیط عملیاتی رد می‌شود. از https:// استفاده کنید یا SENTRY_ALLOW_HTTP_WEBHOOKS=true را در dev / CI تنظیم کنید.',
   'Transfer failed ({}).': 'انتقال ناموفق بود ({}).',
+  'Password changed. Please sign in with your new password.': 'رمز عبور تغییر کرد. لطفاً با رمز جدید خود وارد شوید.',
 };
