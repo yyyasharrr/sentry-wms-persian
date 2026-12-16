@@ -1,3 +1,5 @@
+import { formatDate } from '../utils/date.js';
+import { T, TF } from '../i18n.js';
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -112,17 +114,17 @@ export default function Inventory() {
 
   const columns = [
     { key: 'sku', label: 'SKU', mono: true, sortable: true },
-    { key: 'item_name', label: 'Item Name', sortable: true },
-    { key: 'bin_code', label: 'Bin Code', mono: true, sortable: true },
-    { key: 'zone_name', label: 'Zone', sortable: true },
-    { key: 'quantity_on_hand', label: 'On Hand', sortable: true },
-    { key: 'available', label: 'Available', sortable: true, render: (r) => (r.quantity_on_hand || 0) - (r.committed_to_orders || 0) },
-    { key: 'last_counted_at', label: 'Last Counted', mono: true, sortable: true, render: (r) => r.last_counted_at ? new Date(r.last_counted_at).toLocaleDateString() : '-' },
+    { key: 'item_name', label: T("Item Name"), sortable: true },
+    { key: 'bin_code', label: T("Bin Code"), mono: true, sortable: true },
+    { key: 'zone_name', label: T("Zone"), sortable: true },
+    { key: 'quantity_on_hand', label: T("On Hand"), sortable: true },
+    { key: 'available', label: T("Available"), sortable: true, render: (r) => (r.quantity_on_hand || 0) - (r.committed_to_orders || 0) },
+    { key: 'last_counted_at', label: T("Last Counted"), mono: true, sortable: true, render: (r) => r.last_counted_at ? formatDate(r.last_counted_at) : '-' },
   ];
 
   return (
     <div>
-      <PageHeader title="Inventory" />
+      <PageHeader title={T("Inventory")} />
       <div className="filter-bar" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <select
           className="form-input"
@@ -130,7 +132,7 @@ export default function Inventory() {
           onChange={(e) => { setWarehouseFilter(Number(e.target.value) || null); setPage(1); }}
           style={{ minWidth: 180 }}
         >
-          <option value="">- Select warehouse -</option>
+          <option value="">{T("- Select warehouse -")}</option>
           {warehouses.map((w) => {
             const wId = w.warehouse_id || w.id;
             return (
@@ -147,7 +149,7 @@ export default function Inventory() {
           style={{ minWidth: 200 }}
           disabled={!warehouseFilter || bins.length === 0}
         >
-          <option value="">- All bins in warehouse -</option>
+          <option value="">{T("- All bins in warehouse -")}</option>
           {bins.map((b) => {
             const bId = b.bin_id || b.id;
             return (
@@ -159,18 +161,18 @@ export default function Inventory() {
         </select>
         <input
           className="form-input"
-          placeholder="Search by SKU or item name (press Enter)"
+          placeholder={T("Search by SKU or item name (press Enter)")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') commitSearch(); }}
           onBlur={commitSearch}
           style={{ minWidth: 280, flex: 1 }}
         />
-        {loading && <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>Loading…</span>}
+        {loading && <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>{T("Loading…")}</span>}
       </div>
       {!warehouseFilter && (
         <div style={{ padding: 24, color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>
-          Select a warehouse to view inventory.
+          {T("Select a warehouse to view inventory.")}
         </div>
       )}
       {warehouseFilter && (

@@ -46,6 +46,7 @@ function jsonResponse(body, ok = true) {
 }
 
 import Tokens from '../pages/Tokens.jsx';
+import { en } from './enText.js';
 
 function wireDefaults() {
   apiGetMock.mockImplementation((path) => {
@@ -114,7 +115,7 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
 
   async function openModal(container) {
     const newBtn = await waitFor(() =>
-      within(container).getByRole('button', { name: /new token/i })
+      within(container).getByRole('button', { name: en(/new token/i) })
     );
     fireEvent.click(newBtn);
     // Scope-catalog + warehouses fire on modal open.
@@ -142,17 +143,17 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
     // name to bind to the row without tripping substring-collisions
     // between "VIRTUAL" (code) and "Virtual Warehouse" (name).
     await waitFor(() => {
-      expect(within(container).getByRole('checkbox', { name: /APT-LAB/ })).toBeInTheDocument();
+      expect(within(container).getByRole('checkbox', { name: en(/APT-LAB/) })).toBeInTheDocument();
     });
-    expect(within(container).getByRole('checkbox', { name: /VIRTUAL/ })).toBeInTheDocument();
+    expect(within(container).getByRole('checkbox', { name: en(/VIRTUAL/) })).toBeInTheDocument();
 
     // Event-type slugs rendered mono.
-    expect(within(container).getByText('receipt.completed')).toBeInTheDocument();
-    expect(within(container).getByText('ship.confirmed')).toBeInTheDocument();
+    expect(within(container).getByText(en('receipt.completed'))).toBeInTheDocument();
+    expect(within(container).getByText(en('ship.confirmed'))).toBeInTheDocument();
 
     // Endpoint slugs.
-    expect(within(container).getByText('events.poll')).toBeInTheDocument();
-    expect(within(container).getByText('snapshot.inventory')).toBeInTheDocument();
+    expect(within(container).getByText(en('events.poll'))).toBeInTheDocument();
+    expect(within(container).getByText(en('snapshot.inventory'))).toBeInTheDocument();
   });
 
   it('All button selects every option for its list', async () => {
@@ -164,7 +165,7 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
     // Four "All" buttons -- one per list. v1.7.0 added inbound_resources
     // alongside warehouses / event_types / endpoints.
     const allBtns = await waitFor(() => {
-      const btns = within(container).getAllByRole('button', { name: /^All$/ });
+      const btns = within(container).getAllByRole('button', { name: en(/^All$/) });
       expect(btns.length).toBe(4);
       return btns;
     });
@@ -174,11 +175,11 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
     // After clicking All on every list, the "N / M selected" counter
     // should read 2 / 2 (warehouses), 7 / 7 (event_types), 5 / 5
     // (endpoints), 5 / 5 (inbound_resources).
-    expect(within(container).getByText('2 / 2 selected')).toBeInTheDocument();
-    expect(within(container).getByText('7 / 7 selected')).toBeInTheDocument();
+    expect(within(container).getByText(/2 \/ 2 (selected|انتخاب‌شده)/)).toBeInTheDocument();
+    expect(within(container).getByText(/7 \/ 7 (selected|انتخاب‌شده)/)).toBeInTheDocument();
     // 5 / 5 appears twice (endpoints + inbound_resources both have 5
     // options). Use queryAllByText to assert at least one instance.
-    expect(within(container).queryAllByText('5 / 5 selected').length).toBe(2);
+    expect(within(container).queryAllByText(/5 \/ 5 (selected|انتخاب‌شده)/).length).toBe(2);
   });
 
   it('submits the correct array payload', async () => {
@@ -188,18 +189,18 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
     await openModal(container);
 
     // Name the token.
-    const nameInput = within(container).getByPlaceholderText('fabric-prod');
+    const nameInput = within(container).getByPlaceholderText(en('fabric-prod'));
     fireEvent.change(nameInput, { target: { value: 'submit-probe' } });
 
     // Check one of each.
-    const wh1 = within(container).getByRole('checkbox', { name: /APT-LAB/ });
+    const wh1 = within(container).getByRole('checkbox', { name: en(/APT-LAB/) });
     fireEvent.click(wh1);
-    const et1 = within(container).getByRole('checkbox', { name: /receipt\.completed/ });
+    const et1 = within(container).getByRole('checkbox', { name: en(/receipt\.completed/) });
     fireEvent.click(et1);
-    const ep1 = within(container).getByRole('checkbox', { name: /events\.poll/ });
+    const ep1 = within(container).getByRole('checkbox', { name: en(/events\.poll/) });
     fireEvent.click(ep1);
 
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
 
     await waitFor(() => expect(apiPostMock).toHaveBeenCalledTimes(1));
     const [path, body] = apiPostMock.mock.calls[0];
@@ -221,19 +222,19 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    fireEvent.change(within(container).getByPlaceholderText('fabric-prod'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('fabric-prod')), {
       target: { value: 'no-direction' },
     });
     // Check a warehouse + event type but NO endpoints and NO inbound.
-    fireEvent.click(within(container).getByRole('checkbox', { name: /APT-LAB/ }));
-    fireEvent.click(within(container).getByRole('checkbox', { name: /receipt\.completed/ }));
+    fireEvent.click(within(container).getByRole('checkbox', { name: en(/APT-LAB/) }));
+    fireEvent.click(within(container).getByRole('checkbox', { name: en(/receipt\.completed/) }));
 
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
 
     // POST must NOT fire; admin sees an inline error.
     expect(apiPostMock).not.toHaveBeenCalled();
     expect(
-      within(container).getByText(/at least one direction is required/i)
+      within(container).getByText(en(/at least one direction is required/i))
     ).toBeInTheDocument();
   });
 
@@ -242,30 +243,30 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    fireEvent.change(within(container).getByPlaceholderText('fabric-prod'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('fabric-prod')), {
       target: { value: 'advanced-path' },
     });
     // Flip the advanced toggle.
     const advToggle = within(container).getByRole('checkbox', {
-      name: /advanced: paste comma-separated values/i,
+      name: en(/advanced: paste comma-separated values/i),
     });
     fireEvent.click(advToggle);
 
     // Now the three free-text inputs appear with placeholders from
     // the pre-v1.5.1 shape. Populate them directly.
-    fireEvent.change(within(container).getByPlaceholderText('1, 2'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('1, 2')), {
       target: { value: '2' },
     });
     fireEvent.change(
-      within(container).getByPlaceholderText('receipt.completed, ship.confirmed'),
+      within(container).getByPlaceholderText(en('receipt.completed, ship.confirmed')),
       { target: { value: 'ship.confirmed' } },
     );
     fireEvent.change(
-      within(container).getByPlaceholderText('events.poll, snapshot.inventory'),
+      within(container).getByPlaceholderText(en('events.poll, snapshot.inventory')),
       { target: { value: 'snapshot.inventory, events.poll' } },
     );
 
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
 
     await waitFor(() => expect(apiPostMock).toHaveBeenCalledTimes(1));
     const [, body] = apiPostMock.mock.calls[0];
@@ -285,20 +286,20 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
 
     // Flip advanced on; paste endpoints text; flip advanced off.
     const advToggle = within(container).getByRole('checkbox', {
-      name: /advanced: paste comma-separated values/i,
+      name: en(/advanced: paste comma-separated values/i),
     });
     fireEvent.click(advToggle);
     fireEvent.change(
-      within(container).getByPlaceholderText('events.poll, snapshot.inventory'),
+      within(container).getByPlaceholderText(en('events.poll, snapshot.inventory')),
       { target: { value: 'events.poll, events.ack' } },
     );
     fireEvent.click(advToggle);
 
     // The endpoint checkboxes for events.poll + events.ack should now be
     // checked; the others unchecked.
-    const pollCbx = within(container).getByRole('checkbox', { name: /events\.poll/ });
-    const ackCbx = within(container).getByRole('checkbox', { name: /events\.ack/ });
-    const schemaCbx = within(container).getByRole('checkbox', { name: /events\.schema/ });
+    const pollCbx = within(container).getByRole('checkbox', { name: en(/events\.poll/) });
+    const ackCbx = within(container).getByRole('checkbox', { name: en(/events\.ack/) });
+    const schemaCbx = within(container).getByRole('checkbox', { name: en(/events\.schema/) });
     expect(pollCbx.checked).toBe(true);
     expect(ackCbx.checked).toBe(true);
     expect(schemaCbx.checked).toBe(false);
@@ -311,7 +312,7 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    const select = within(container).getByLabelText(/source system/i);
+    const select = within(container).getByLabelText(en(/source system/i));
     const options = Array.from(select.querySelectorAll('option')).map(
       (o) => o.value,
     );
@@ -326,13 +327,13 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
     );
     await openModal(container);
     expect(
-      within(container).getByRole('checkbox', { name: /sales_orders/ })
+      within(container).getByRole('checkbox', { name: en(/sales_orders/) })
     ).toBeInTheDocument();
     expect(
-      within(container).getByRole('checkbox', { name: /^items$/ })
+      within(container).getByRole('checkbox', { name: en(/^items$/) })
     ).toBeInTheDocument();
     expect(
-      within(container).getByRole('checkbox', { name: /customers/ })
+      within(container).getByRole('checkbox', { name: en(/customers/) })
     ).toBeInTheDocument();
   });
 
@@ -341,20 +342,20 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    fireEvent.change(within(container).getByPlaceholderText('fabric-prod'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('fabric-prod')), {
       target: { value: 'inbound-only' },
     });
     // Source system select.
-    fireEvent.change(within(container).getByLabelText(/source system/i), {
+    fireEvent.change(within(container).getByLabelText(en(/source system/i)), {
       target: { value: 'fabric' },
     });
     // Pick one inbound resource.
     fireEvent.click(
-      within(container).getByRole('checkbox', { name: /sales_orders/ })
+      within(container).getByRole('checkbox', { name: en(/sales_orders/) })
     );
     // No outbound endpoints selected -- should still submit because
     // inbound is set.
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
 
     await waitFor(() => expect(apiPostMock).toHaveBeenCalledTimes(1));
     const [, body] = apiPostMock.mock.calls[0];
@@ -372,21 +373,21 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    fireEvent.change(within(container).getByPlaceholderText('fabric-prod'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('fabric-prod')), {
       target: { value: 'half-configured' },
     });
-    fireEvent.change(within(container).getByLabelText(/source system/i), {
+    fireEvent.change(within(container).getByLabelText(en(/source system/i)), {
       target: { value: 'fabric' },
     });
     // Pick an outbound endpoint so we don't trip the
     // "at least one direction" rule first.
-    fireEvent.click(within(container).getByRole('checkbox', { name: /events\.poll/ }));
+    fireEvent.click(within(container).getByRole('checkbox', { name: en(/events\.poll/) }));
 
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
     expect(apiPostMock).not.toHaveBeenCalled();
     expect(
       within(container).getByText(
-        /source system and inbound resources must be set together/i
+        en(/source system and inbound resources must be set together/i)
       )
     ).toBeInTheDocument();
   });
@@ -396,21 +397,21 @@ describe('Tokens create-modal checkbox scope pickers (#159)', () => {
       <MemoryRouter><Tokens /></MemoryRouter>
     );
     await openModal(container);
-    fireEvent.change(within(container).getByPlaceholderText('fabric-prod'), {
+    fireEvent.change(within(container).getByPlaceholderText(en('fabric-prod')), {
       target: { value: 'override-token' },
     });
-    fireEvent.change(within(container).getByLabelText(/source system/i), {
+    fireEvent.change(within(container).getByLabelText(en(/source system/i)), {
       target: { value: 'fabric' },
     });
     fireEvent.click(
-      within(container).getByRole('checkbox', { name: /customers/ })
+      within(container).getByRole('checkbox', { name: en(/customers/) })
     );
     fireEvent.click(
       within(container).getByRole('checkbox', {
-        name: /allow mapping_overrides/i,
+        name: en(/allow mapping_overrides/i),
       })
     );
-    fireEvent.click(within(container).getByRole('button', { name: /^Create$/ }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/^Create$/) }));
 
     await waitFor(() => expect(apiPostMock).toHaveBeenCalledTimes(1));
     const [, body] = apiPostMock.mock.calls[0];

@@ -39,6 +39,7 @@ vi.mock('../warehouse.jsx', () => ({
 }));
 
 import Backorders from '../pages/Backorders.jsx';
+import { en } from './enText.js';
 
 const json = (body) => Promise.resolve({
   ok: true, status: 200, json: () => Promise.resolve(body),
@@ -64,7 +65,7 @@ async function renderQueue(items) {
       <Routes><Route path="/backorders" element={<Backorders />} /></Routes>
     </MemoryRouter>,
   );
-  await waitFor(() => expect(screen.getByText('SO-900-BO')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(en('SO-900-BO'))).toBeInTheDocument());
 }
 
 describe('Backorder Items column', () => {
@@ -75,8 +76,8 @@ describe('Backorder Items column', () => {
       { sku: 'HAR-DUB-01', item_name: 'Hareline Dubbin Ice Dub', qty: 2, open_po: null },
     ]);
 
-    expect(screen.getByText('HAR-DUB-01')).toBeInTheDocument();
-    expect(screen.getByText('Hareline Dubbin Ice Dub')).toBeInTheDocument();
+    expect(screen.getByText(en('HAR-DUB-01'))).toBeInTheDocument();
+    expect(screen.getByText(en('Hareline Dubbin Ice Dub'))).toBeInTheDocument();
   });
 
   it('names the PO and when it lands, not a checkbox', async () => {
@@ -87,10 +88,10 @@ describe('Backorder Items column', () => {
       },
     ]);
 
-    expect(screen.getByText('PO-2026-001')).toBeInTheDocument();
+    expect(screen.getByText(en('PO-2026-001'))).toBeInTheDocument();
     // A date-only string must not be parsed as UTC midnight, which
     // renders a day early in MDT. 08/25, never 08/24.
-    expect(screen.getByText(/expected 08\/25\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/expected ۱۴۰۵\/۰۶\/۰۳|انتظار ۱۴۰۵\/۰۶\/۰۳/)).toBeInTheDocument();
   });
 
   it('says so explicitly when nothing is on order', async () => {
@@ -98,7 +99,7 @@ describe('Backorder Items column', () => {
       { sku: 'HAR-DUB-01', item_name: 'Hareline Dubbin Ice Dub', qty: 2, open_po: null },
     ]);
 
-    expect(screen.getByText(/not on an open PO/i)).toBeInTheDocument();
+    expect(screen.getByText(en(/not on an open PO/i))).toBeInTheDocument();
   });
 
   it('handles an open PO carrying no expected date', async () => {
@@ -109,8 +110,8 @@ describe('Backorder Items column', () => {
       },
     ]);
 
-    expect(screen.getByText('PO-2026-003')).toBeInTheDocument();
-    expect(screen.getByText(/no expected date/i)).toBeInTheDocument();
+    expect(screen.getByText(en('PO-2026-003'))).toBeInTheDocument();
+    expect(screen.getByText(en(/no expected date/i))).toBeInTheDocument();
   });
 
   it('renders each line of a multi-item backorder independently', async () => {
@@ -122,10 +123,10 @@ describe('Backorder Items column', () => {
       { sku: 'LOO-NIP-04', item_name: 'Loon Outdoors Ergo Nipper', qty: 1, open_po: null },
     ]);
 
-    expect(screen.getByText('Hareline Dubbin Ice Dub')).toBeInTheDocument();
-    expect(screen.getByText('Loon Outdoors Ergo Nipper')).toBeInTheDocument();
-    expect(screen.getByText('PO-2026-001')).toBeInTheDocument();
-    expect(screen.getByText(/not on an open PO/i)).toBeInTheDocument();
+    expect(screen.getByText(en('Hareline Dubbin Ice Dub'))).toBeInTheDocument();
+    expect(screen.getByText(en('Loon Outdoors Ergo Nipper'))).toBeInTheDocument();
+    expect(screen.getByText(en('PO-2026-001'))).toBeInTheDocument();
+    expect(screen.getByText(en(/not on an open PO/i))).toBeInTheDocument();
   });
 
   it('survives a payload with no item name', async () => {
@@ -133,8 +134,8 @@ describe('Backorder Items column', () => {
     // qty only. The cell should degrade rather than render "undefined".
     await renderQueue([{ sku: 'HAR-DUB-01', qty: 2 }]);
 
-    expect(screen.getByText('HAR-DUB-01')).toBeInTheDocument();
-    expect(screen.queryByText(/undefined/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/not on an open PO/i)).toBeInTheDocument();
+    expect(screen.getByText(en('HAR-DUB-01'))).toBeInTheDocument();
+    expect(screen.queryByText(en(/undefined/i))).not.toBeInTheDocument();
+    expect(screen.getByText(en(/not on an open PO/i))).toBeInTheDocument();
   });
 });

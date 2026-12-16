@@ -1,3 +1,4 @@
+import { T, TF, TStatus } from '../i18n.js';
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '../api.js';
 import { formatDateOnly } from '../utils/date.js';
@@ -112,14 +113,14 @@ export default function PickingTickets() {
       `/admin/sales-orders?q=${encodeURIComponent(term)}&per_page=10`,
     );
     if (!res?.ok) {
-      setLookupError('Could not search sales orders.');
+      setLookupError(T("Could not search sales orders."));
       return;
     }
     const data = await res.json();
     const matches = data.sales_orders || [];
     const exact = matches.find((o) => o.so_number === term) || matches[0];
     if (!exact) {
-      setLookupError(`No sales order found matching "${term}".`);
+      setLookupError(TF("No sales order found matching \"{}\".", term));
       return;
     }
     openTicketInNewTab(exact.so_id);
@@ -159,28 +160,28 @@ export default function PickingTickets() {
   }
 
   const columns = [
-    { key: 'so_number', label: 'SO Number', mono: true, sortable: true },
-    { key: 'customer_name', label: 'Customer', sortable: true },
+    { key: 'so_number', label: T("SO Number"), mono: true, sortable: true },
+    { key: 'customer_name', label: T("Customer"), sortable: true },
     {
       key: 'ship_by_date',
-      label: 'Ship By',
+      label: T("Ship By"),
       mono: true,
       sortable: true,
       render: (r) => (r.ship_by_date ? formatDateOnly(r.ship_by_date) : '-'),
     },
-    { key: 'ship_method', label: 'Ship Method', sortable: true, render: (r) => r.ship_method || '-' },
+    { key: 'ship_method', label: T("Ship Method"), sortable: true, render: (r) => r.ship_method || '-' },
     {
       // Lowest-pick_sequence preferred bin across the SO's line items.
       // Sorting by this column orders the queue in warehouse-walking
       // order so the picker can fill the cart left-to-right and the
       // shipper unpacks in the same order.
       key: 'primary_bin_code',
-      label: 'Bin',
+      label: T("Bin"),
       mono: true,
       sortable: true,
       render: (r) => r.primary_bin_code || '-',
     },
-    { key: 'status', label: 'Status', sortable: true, render: (r) => <StatusTag status={r.status} /> },
+    { key: 'status', label: T("Status"), sortable: true, render: (r) => <StatusTag status={r.status} /> },
     {
       key: 'actions',
       label: '',
@@ -191,7 +192,7 @@ export default function PickingTickets() {
             e.stopPropagation();
             openTicketInNewTab(r.so_id);
           }}
-        >Print Ticket</button>
+        >{T("Print Ticket")}</button>
       ),
     },
   ];
@@ -202,7 +203,7 @@ export default function PickingTickets() {
   if (longOrders) {
     columns.unshift({
       key: 'line_count',
-      label: 'Items',
+      label: T("Items"),
       mono: true,
       render: (r) => (r.line_count ?? '-'),
     });
@@ -215,7 +216,7 @@ export default function PickingTickets() {
   if (multiOrders) {
     columns.unshift({
       key: '_group',
-      label: 'Group',
+      label: T("Group"),
       mono: true,
       render: (r) => `#${r._groupIndex} (${r._groupSize})`,
     });
@@ -288,20 +289,20 @@ export default function PickingTickets() {
 
   return (
     <div>
-      <PageHeader title="Picking Tickets" />
+      <PageHeader title={T("Picking Tickets")} />
 
       <div className="section">
-        <div className="section-title">Find a ticket</div>
+        <div className="section-title">{T("Find a ticket")}</div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', maxWidth: 520 }}>
           <input
             className="form-input"
             style={{ flex: 1 }}
-            placeholder="Sales order number, e.g. 648415"
+            placeholder={T("Sales order number, e.g. 648415")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={onSearchKey}
           />
-          <button className="btn btn-primary" onClick={openTicket}>Open</button>
+          <button className="btn btn-primary" onClick={openTicket}>{T("Open")}</button>
         </div>
         {lookupError && (
           <div className="form-error" style={{ marginTop: 8 }}>{lookupError}</div>
@@ -318,9 +319,9 @@ export default function PickingTickets() {
             marginBottom: 8,
           }}
         >
-          <div className="section-title" style={{ marginBottom: 0 }}>Orders ready to pick</div>
+          <div className="section-title" style={{ marginBottom: 0 }}>{T("Orders ready to pick")}</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <label style={{ fontSize: 13, color: '#555' }}>Status</label>
+            <label style={{ fontSize: 13, color: '#555' }}>{T("Status")}</label>
             <select
               className="form-input"
               style={{ width: 'auto' }}
@@ -328,49 +329,49 @@ export default function PickingTickets() {
               onChange={(e) => setStatus(e.target.value)}
             >
               {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>{s === 'ALL' ? T('All Statuses') : TStatus(s)}</option>
               ))}
             </select>
             <label style={{
               display: 'flex', alignItems: 'center', gap: 6,
               fontSize: 13, color: '#555', cursor: 'pointer',
-            }} title="Hide orders whose picking ticket has already been rendered (mig 064 printed_at)">
+            }} title={T("Hide orders whose picking ticket has already been rendered (mig 064 printed_at)")}>
               <input
                 type="checkbox"
                 checked={hidePrinted}
                 onChange={(e) => setHidePrinted(e.target.checked)}
               />
-              Hide Printed
+              {T("Hide Printed")}
             </label>
             <label style={{
               display: 'flex', alignItems: 'center', gap: 6,
               fontSize: 13, color: '#555', cursor: 'pointer',
-            }} title="Show only orders that share a shipping address with another order in the queue, clustered so they can be boxed and shipped together">
+            }} title={T("Show only orders that share a shipping address with another order in the queue, clustered so they can be boxed and shipped together")}>
               <input
                 type="checkbox"
                 checked={multiOrders}
                 onChange={(e) => setMultiOrders(e.target.checked)}
               />
-              Multi-Orders
+              {T("Multi-Orders")}
             </label>
             <label style={{
               display: 'flex', alignItems: 'center', gap: 6,
               fontSize: 13, color: '#555', cursor: 'pointer',
-            }} title={`Show only long orders -- ${LONG_ORDER_MIN_LINES}+ line items -- so the picking-heavy orders can be batch-printed`}>
+            }} title={TF("Show only long orders -- {}+ line items -- so the picking-heavy orders can be batch-printed", LONG_ORDER_MIN_LINES)}>
               <input
                 type="checkbox"
                 checked={longOrders}
                 onChange={(e) => setLongOrders(e.target.checked)}
               />
-              Long Orders
+              {T("Long Orders")}
             </label>
             <button
               className="btn btn-secondary"
               onClick={() => setRefreshCounter((c) => c + 1)}
               disabled={refreshing}
-              title="Re-fetch the list from the server (e.g. to pick up just-pushed customer name + shipping address)"
+              title={T("Re-fetch the list from the server (e.g. to pick up just-pushed customer name + shipping address)")}
             >
-              {refreshing ? 'Refreshing…' : 'Refresh'}
+              {refreshing ? T("Refreshing…") : T("Refresh")}
             </button>
             <button
               className="btn btn-primary"
@@ -378,13 +379,13 @@ export default function PickingTickets() {
               disabled={displayOrders.length === 0}
               title={
                 displayOrders.length > PRINT_BATCH_LIMIT
-                  ? `Queue has ${displayOrders.length}; one tab prints the top ${PRINT_BATCH_LIMIT} in the current sort. Clear them and Print All again for the rest.`
+                  ? TF("Queue has {}; one tab prints the top {} in the current sort. Clear them and Print All again for the rest.", displayOrders.length, PRINT_BATCH_LIMIT)
                   : undefined
               }
             >
               {displayOrders.length > PRINT_BATCH_LIMIT
-                ? `Print First ${PRINT_BATCH_LIMIT} (of ${displayOrders.length})`
-                : `Print All (${displayOrders.length})`}
+                ? TF("Print First {} (of {})", PRINT_BATCH_LIMIT, displayOrders.length)
+                : TF("Print All ({})", displayOrders.length)}
             </button>
           </div>
         </div>
@@ -394,12 +395,12 @@ export default function PickingTickets() {
           data={displayOrders}
           emptyMessage={
             multiOrders && longOrders
-              ? 'No long orders share an address in this queue'
+              ? T("No long orders share an address in this queue")
               : multiOrders
-                ? 'No multi-order groups in this queue'
+                ? T("No multi-order groups in this queue")
                 : longOrders
-                  ? 'No long orders in this queue'
-                  : 'No orders ready for picking'
+                  ? T("No long orders in this queue")
+                  : T("No orders ready for picking")
           }
           onRowClick={(r) => openTicketInNewTab(r.so_id)}
           // In Multi-Orders view the address clustering IS the order, so

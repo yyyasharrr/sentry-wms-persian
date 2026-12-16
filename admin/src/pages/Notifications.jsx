@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -23,7 +25,7 @@ import Modal from '../components/Modal.jsx';
 // the operator in minutes instead of going unnoticed.
 
 const SUPPORTED_CHANNELS = [
-  { value: 'teams', label: 'Microsoft Teams' },
+  { value: 'teams', label: T("Microsoft Teams") },
 ];
 
 // Grouped so the operator can tell business events apart from
@@ -32,20 +34,20 @@ const SUPPORTED_CHANNELS = [
 // rejected at create/PATCH time.
 const EVENT_TYPE_GROUPS = [
   {
-    group: 'Backorder events',
+    group: T("Backorder events"),
     options: [
-      { value: 'backorder.opened',      label: 'backorder.opened',      desc: 'an item was shorted on an order' },
-      { value: 'backorder.fulfillable', label: 'backorder.fulfillable', desc: 'a backorder is ready to ship' },
-      { value: 'backorder.cancelled',   label: 'backorder.cancelled',   desc: 'a backorder was cancelled' },
+      { value: 'backorder.opened',      label: 'backorder.opened',      desc: T("an item was shorted on an order") },
+      { value: 'backorder.fulfillable', label: 'backorder.fulfillable', desc: T("a backorder is ready to ship") },
+      { value: 'backorder.cancelled',   label: 'backorder.cancelled',   desc: T("a backorder was cancelled") },
     ],
   },
   {
-    group: 'Dispatcher health alerts',
+    group: T("Dispatcher health alerts"),
     options: [
-      { value: 'dispatcher.delivery_stalled',     label: 'dispatcher.delivery_stalled',     desc: 'a webhook delivery is stuck in-flight' },
-      { value: 'dispatcher.dlq_growth',           label: 'dispatcher.dlq_growth',           desc: 'events are dead-lettering' },
-      { value: 'dispatcher.subscription_lagging', label: 'dispatcher.subscription_lagging', desc: 'a subscription is falling behind' },
-      { value: 'dispatcher.subscription_paused',  label: 'dispatcher.subscription_paused',  desc: 'a subscription auto-paused' },
+      { value: 'dispatcher.delivery_stalled',     label: 'dispatcher.delivery_stalled',     desc: T("a webhook delivery is stuck in-flight") },
+      { value: 'dispatcher.dlq_growth',           label: 'dispatcher.dlq_growth',           desc: T("events are dead-lettering") },
+      { value: 'dispatcher.subscription_lagging', label: 'dispatcher.subscription_lagging', desc: T("a subscription is falling behind") },
+      { value: 'dispatcher.subscription_paused',  label: 'dispatcher.subscription_paused',  desc: T("a subscription auto-paused") },
     ],
   },
 ];
@@ -104,8 +106,8 @@ function TestSendOutcome({ outcome }) {
       }}
     >
       {ok
-        ? `Delivered (status ${outcome.status_code || 200}).`
-        : `Send failed: ${outcome.error_kind || 'unknown'}${outcome.status_code ? ` (status ${outcome.status_code})` : ''}${outcome.error_detail ? `\n${outcome.error_detail}` : ''}`}
+        ? TF("Delivered (status {}).", outcome.status_code || 200)
+        : TF("Send failed: {}{}{}", outcome.error_kind || 'unknown', outcome.status_code ? ` (status ${outcome.status_code})` : '', outcome.error_detail ? `\n${outcome.error_detail}` : '')}
     </div>
   );
 }
@@ -153,7 +155,7 @@ export default function Notifications() {
       setRows(data.notification_webhooks || []);
     } else {
       setRows([]);
-      setPageError('Failed to load notification webhooks.');
+      setPageError(T("Failed to load notification webhooks."));
     }
     setLoading(false);
   }, [warehouseId]);
@@ -185,15 +187,15 @@ export default function Notifications() {
 
   async function submitCreate() {
     if (!warehouseId) {
-      setCreateError('Pick a warehouse from the top bar first.');
+      setCreateError(T("Pick a warehouse from the top bar first."));
       return;
     }
     if (!createForm.url) {
-      setCreateError('URL is required.');
+      setCreateError(T("URL is required."));
       return;
     }
     if (!createForm.event_filter || createForm.event_filter.length === 0) {
-      setCreateError('Select at least one event type.');
+      setCreateError(T("Select at least one event type."));
       return;
     }
     setCreateSubmitting(true);
@@ -211,11 +213,11 @@ export default function Notifications() {
     if (!res?.ok) {
       let data = null;
       try { data = await res?.json(); } catch (_) { /* non-JSON */ }
-      setCreateError(data?.error || 'Failed to create webhook.');
+      setCreateError(TMsg(data?.error) || 'Failed to create webhook.');
       return;
     }
     closeCreate();
-    flashSuccess('Notification webhook created.');
+    flashSuccess(T("Notification webhook created."));
     load();
   }
 
@@ -227,7 +229,7 @@ export default function Notifications() {
     if (!res?.ok) {
       let data = null;
       try { data = await res?.json(); } catch (_) { /* non-JSON */ }
-      setPageError(data?.error || 'Failed to toggle webhook.');
+      setPageError(TMsg(data?.error) || 'Failed to toggle webhook.');
       return;
     }
     load();
@@ -248,7 +250,7 @@ export default function Notifications() {
 
   async function submitRotate() {
     if (!rotateUrl) {
-      setRotateError('New URL is required.');
+      setRotateError(T("New URL is required."));
       return;
     }
     setRotateSubmitting(true);
@@ -261,11 +263,11 @@ export default function Notifications() {
     if (!res?.ok) {
       let data = null;
       try { data = await res?.json(); } catch (_) { /* non-JSON */ }
-      setRotateError(data?.error || 'Failed to rotate URL.');
+      setRotateError(TMsg(data?.error) || 'Failed to rotate URL.');
       return;
     }
     closeRotate();
-    flashSuccess('Webhook URL rotated.');
+    flashSuccess(T("Webhook URL rotated."));
     load();
   }
 
@@ -309,24 +311,24 @@ export default function Notifications() {
     );
     setDeleteSubmitting(false);
     if (!res?.ok) {
-      setPageError('Failed to delete webhook.');
+      setPageError(T("Failed to delete webhook."));
       closeDelete();
       return;
     }
     closeDelete();
-    flashSuccess('Webhook deleted.');
+    flashSuccess(T("Webhook deleted."));
     load();
   }
 
   const columns = [
     { key: 'webhook_id', label: 'ID', mono: true },
-    { key: 'channel_kind', label: 'Channel' },
-    { key: 'host_preview', label: 'Host',
+    { key: 'channel_kind', label: T("Channel") },
+    { key: 'host_preview', label: T("Host"),
       render: (r) => r.host_preview
         ? <span className="mono" style={{ fontSize: 12 }}>{r.host_preview}</span>
-        : <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>(decrypt failed)</span>,
+        : <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{T("(decrypt failed)")}</span>,
     },
-    { key: 'event_filter', label: 'Events',
+    { key: 'event_filter', label: T("Events"),
       render: (r) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {(r.event_filter || []).map((e) => (
@@ -335,7 +337,7 @@ export default function Notifications() {
         </div>
       ),
     },
-    { key: 'enabled', label: 'Enabled',
+    { key: 'enabled', label: T("Enabled"),
       render: (r) => (
         <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <input
@@ -343,14 +345,14 @@ export default function Notifications() {
             checked={r.enabled}
             onChange={(e) => { e.stopPropagation(); togglEnabled(r); }}
           />
-          <span style={{ fontSize: 12 }}>{r.enabled ? 'On' : 'Off'}</span>
+          <span style={{ fontSize: 12 }}>{r.enabled ? T("On") : T("Off")}</span>
         </label>
       ),
     },
-    { key: 'created_at', label: 'Created',
-      render: (r) => r.created_at ? new Date(r.created_at).toLocaleString() : '-',
+    { key: 'created_at', label: T("Created"),
+      render: (r) => r.created_at ? formatDateTime(r.created_at) : '-',
     },
-    { key: 'actions', label: 'Actions',
+    { key: 'actions', label: T("Actions"),
       render: (r) => (
         <div onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -358,15 +360,15 @@ export default function Notifications() {
               className="btn btn-sm"
               onClick={() => testSend(r)}
               disabled={!!testInFlight[r.webhook_id]}
-              title="Send a sample backorder.opened card to verify the channel"
+              title={T("Send a sample backorder.opened card to verify the channel")}
             >
-              {testInFlight[r.webhook_id] ? 'Sending...' : 'Test'}
+              {testInFlight[r.webhook_id] ? T("Sending...") : T("Test")}
             </button>
             <button className="btn btn-sm" onClick={() => openRotate(r)}>
-              Rotate URL
+              {T("Rotate URL")}
             </button>
             <button className="btn btn-sm btn-danger" onClick={() => openDelete(r)}>
-              Delete
+              {T("Delete")}
             </button>
           </div>
           <TestSendOutcome outcome={testOutcomes[r.webhook_id]} />
@@ -377,18 +379,18 @@ export default function Notifications() {
 
   return (
     <div>
-      <PageHeader title="Notifications">
+      <PageHeader title={T("Notifications")}>
         <button
           className="btn btn-primary"
           onClick={openCreate}
           disabled={!warehouseId}
         >
-          New Webhook
+          {T("New Webhook")}
         </button>
       </PageHeader>
       {!warehouseId && (
         <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-          Pick a warehouse from the top bar to manage its notification webhooks.
+          {T("Pick a warehouse from the top bar to manage its notification webhooks.")}
         </p>
       )}
       {successBanner && (
@@ -408,7 +410,7 @@ export default function Notifications() {
         </div>
       )}
       {pageError && (
-        <div className="form-error" style={{ marginBottom: 12 }}>{pageError}</div>
+        <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(pageError)}</div>
       )}
       <div className="section">
         <DataTable
@@ -416,23 +418,23 @@ export default function Notifications() {
           columns={columns}
           data={rows}
           loading={loading}
-          emptyMessage="No notification webhooks configured for this warehouse."
+          emptyMessage={T("No notification webhooks configured for this warehouse.")}
         />
       </div>
 
       {creating && (
         <Modal
-          title="New Notification Webhook"
+          title={T("New Notification Webhook")}
           onClose={closeCreate}
           footer={
             <>
-              <button className="btn" onClick={closeCreate} disabled={createSubmitting}>Cancel</button>
+              <button className="btn" onClick={closeCreate} disabled={createSubmitting}>{T("Cancel")}</button>
               <button
                 className="btn btn-primary"
                 onClick={submitCreate}
                 disabled={createSubmitting}
               >
-                {createSubmitting ? 'Creating...' : 'Create'}
+                {createSubmitting ? T("Creating...") : T("Create")}
               </button>
             </>
           }
@@ -441,15 +443,11 @@ export default function Notifications() {
             <div className="form-error" style={{ marginBottom: 12 }}>{createError}</div>
           )}
           <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 12 }}>
-            URL is encrypted at rest and never returned by the API. The
-            value you enter here is the only chance to capture it
-            visually -- record it elsewhere if you need a backup.
-            "Rotate URL" later replaces the ciphertext but does not
-            expose the old value.
+            {T("URL is encrypted at rest and never returned by the API. The value you enter here is the only chance to capture it visually -- record it elsewhere if you need a backup. \"Rotate URL\" later replaces the ciphertext but does not expose the old value.")}
           </p>
           <div className="form-row">
             <div className="form-group">
-              <label>Channel</label>
+              <label>{T("Channel")}</label>
               <select
                 className="form-select"
                 value={createForm.channel_kind}
@@ -461,14 +459,14 @@ export default function Notifications() {
               </select>
             </div>
             <div className="form-group">
-              <label>Enabled</label>
+              <label>{T("Enabled")}</label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 8 }}>
                 <input
                   type="checkbox"
                   checked={createForm.enabled}
                   onChange={(e) => setCreateForm({ ...createForm, enabled: e.target.checked })}
                 />
-                <span style={{ fontSize: 13 }}>Receive events immediately</span>
+                <span style={{ fontSize: 13 }}>{T("Receive events immediately")}</span>
               </label>
             </div>
           </div>
@@ -483,18 +481,18 @@ export default function Notifications() {
             />
           </div>
           <div className="form-group">
-            <label>Events</label>
+            <label>{T("Events")}</label>
             <EventFilterCheckboxes
               value={createForm.event_filter}
               onChange={(v) => setCreateForm({ ...createForm, event_filter: v })}
             />
           </div>
           <div className="form-group">
-            <label>HMAC secret (optional)</label>
+            <label>{T("HMAC secret (optional)")}</label>
             <input
               className="form-input"
               type="text"
-              placeholder="Leave blank for Teams incoming webhooks."
+              placeholder={T("Leave blank for Teams incoming webhooks.")}
               value={createForm.secret}
               onChange={(e) => setCreateForm({ ...createForm, secret: e.target.value })}
             />
@@ -504,17 +502,17 @@ export default function Notifications() {
 
       {rotating && (
         <Modal
-          title={`Rotate URL for webhook #${rotating.webhook_id}`}
+          title={TF("Rotate URL for webhook #{}", rotating.webhook_id)}
           onClose={closeRotate}
           footer={
             <>
-              <button className="btn" onClick={closeRotate} disabled={rotateSubmitting}>Cancel</button>
+              <button className="btn" onClick={closeRotate} disabled={rotateSubmitting}>{T("Cancel")}</button>
               <button
                 className="btn btn-primary"
                 onClick={submitRotate}
                 disabled={rotateSubmitting}
               >
-                {rotateSubmitting ? 'Rotating...' : 'Rotate'}
+                {rotateSubmitting ? T("Rotating...") : T("Rotate")}
               </button>
             </>
           }
@@ -523,12 +521,10 @@ export default function Notifications() {
             <div className="form-error" style={{ marginBottom: 12 }}>{rotateError}</div>
           )}
           <p style={{ fontSize: 13, marginBottom: 12 }}>
-            Replaces the encrypted URL on this row. The previous value
-            is not recoverable from the UI; if you need it, take it
-            from your Teams admin before rotating.
+            {T("Replaces the encrypted URL on this row. The previous value is not recoverable from the UI; if you need it, take it from your Teams admin before rotating.")}
           </p>
           <div className="form-group">
-            <label>New URL</label>
+            <label>{T("New URL")}</label>
             <input
               className="form-input"
               type="url"
@@ -542,26 +538,23 @@ export default function Notifications() {
 
       {deleting && (
         <Modal
-          title={`Delete webhook #${deleting.webhook_id}?`}
+          title={TF("Delete webhook #{}?", deleting.webhook_id)}
           onClose={closeDelete}
           footer={
             <>
-              <button className="btn" onClick={closeDelete} disabled={deleteSubmitting}>Cancel</button>
+              <button className="btn" onClick={closeDelete} disabled={deleteSubmitting}>{T("Cancel")}</button>
               <button
                 className="btn btn-danger"
                 onClick={submitDelete}
                 disabled={deleteSubmitting}
               >
-                {deleteSubmitting ? 'Deleting...' : 'Delete'}
+                {deleteSubmitting ? T("Deleting...") : T("Delete")}
               </button>
             </>
           }
         >
           <p style={{ fontSize: 13 }}>
-            Backorder events for this warehouse will no longer reach this
-            destination. The integration_events outbox is unaffected; a
-            future polling worker could still replay if you re-create
-            the row.
+            {T("Backorder events for this warehouse will no longer reach this destination. The integration_events outbox is unaffected; a future polling worker could still replay if you re-create the row.")}
           </p>
         </Modal>
       )}

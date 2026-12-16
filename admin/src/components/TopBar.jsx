@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
@@ -161,13 +162,13 @@ export default function TopBar({ forced = false }) {
           <line x1="19" y1="16" x2="23.5" y2="16" stroke="#FCF4E3" strokeWidth="1" opacity="0.4"/>
           <line x1="19" y1="20" x2="23.5" y2="20" stroke="#FCF4E3" strokeWidth="1" opacity="0.4"/>
         </svg>
-        Sentry WMS
+        {T("Sentry WMS")}
         {serverVersion && (
           <span
             className="topbar-version"
-            title={`API version ${serverVersion}`}
+            title={TF("API version {}", serverVersion)}
             style={{
-              marginLeft: 10,
+              marginInlineStart: 10,
               fontSize: 13,
               fontWeight: 500,
               opacity: 0.75,
@@ -184,7 +185,7 @@ export default function TopBar({ forced = false }) {
           onClick={() => setShowWhPicker(!showWhPicker)}
         >
           <span>/</span> {whCode}
-          <svg width="10" height="10" viewBox="0 0 10 10" style={{ marginLeft: 4, opacity: 0.5 }}>
+          <svg width="10" height="10" viewBox="0 0 10 10" style={{ marginInlineStart: 4, opacity: 0.5 }}>
             <path d="M2 4 L5 7 L8 4" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
           </svg>
         </span>
@@ -210,7 +211,7 @@ export default function TopBar({ forced = false }) {
       {!forced && <div className="topbar-search" ref={searchRef} style={{ position: 'relative' }}>
         <input
           type="text"
-          placeholder="Search items, bins, orders..."
+          placeholder={T("Search items, bins, orders...")}
           value={searchQuery}
           onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true); }}
           onFocus={() => { if (searchQuery.trim().length >= 2) setSearchOpen(true); }}
@@ -220,12 +221,12 @@ export default function TopBar({ forced = false }) {
           <div className="topbar-wh-dropdown" style={{ minWidth: 320, maxHeight: 360, overflowY: 'auto' }}>
             {searchLoading && (
               <div className="topbar-wh-option" style={{ color: 'rgba(255,255,255,0.5)', cursor: 'default' }}>
-                Searching…
+                {T("Searching…")}
               </div>
             )}
             {!searchLoading && searchResults.length === 0 && (
               <div className="topbar-wh-option" style={{ color: 'rgba(255,255,255,0.5)', cursor: 'default' }}>
-                No matches
+                {T("No matches")}
               </div>
             )}
             {!searchLoading && searchResults.map((r, idx) => {
@@ -263,11 +264,11 @@ export default function TopBar({ forced = false }) {
               // re-issued on the next request), so show a clear badge
               // instead of a dead Logout button.
               <div className="topbar-dropdown-item" style={{ cursor: 'default', color: '#f0b35a' }}>
-                Auth disabled (dev mode)
+                {T("Auth disabled (dev mode)")}
               </div>
             ) : (
               <button className="topbar-dropdown-item" onClick={logout}>
-                Logout
+                {T("Logout")}
               </button>
             )}
           </div>

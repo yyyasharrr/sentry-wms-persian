@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -90,54 +92,54 @@ function ChannelForm({ form, setForm, isEdit }) {
     <>
       {!isEdit && (
         <div className="form-group">
-          <label>Channel ID</label>
+          <label>{T("Channel ID")}</label>
           <input className="form-input mono" value={form.channel_id}
                  onChange={set('channel_id')} placeholder="amazon-fba" />
         </div>
       )}
       <div className="form-group">
-        <label>Display name</label>
+        <label>{T("Display name")}</label>
         <input className="form-input" value={form.display_name}
-               onChange={set('display_name')} placeholder="Amazon FBA" />
+               onChange={set('display_name')} placeholder={T("Amazon FBA")} />
       </div>
       <div className="form-group">
-        <label>Delivery URL (sink)</label>
+        <label>{T("Delivery URL (sink)")}</label>
         <input className="form-input mono" value={form.delivery_url}
                onChange={set('delivery_url')} placeholder="https://sink.example.com/availability" />
       </div>
       <div className="form-group">
-        <label>SKU scope &ndash; skus (comma-separated, blank = all)</label>
+        <label>{T("SKU scope – skus (comma-separated, blank = all)")}</label>
         <input className="form-input" value={form.skus} onChange={set('skus')}
                placeholder="TST-001, TST-002" />
       </div>
       <div className="form-group">
-        <label>SKU scope &ndash; categories</label>
+        <label>{T("SKU scope – categories")}</label>
         <input className="form-input" value={form.categories}
-               onChange={set('categories')} placeholder="reels, waders" />
+               onChange={set('categories')} placeholder={T("reels, waders")} />
       </div>
       <div className="form-group">
-        <label>SKU scope &ndash; warehouse IDs (blank = all)</label>
+        <label>{T("SKU scope – warehouse IDs (blank = all)")}</label>
         <input className="form-input" value={form.warehouse_ids}
                onChange={set('warehouse_ids')} placeholder="1, 2" />
       </div>
       <div className="form-group">
-        <label>Transform (JSON: rename + constants, blank = none)</label>
+        <label>{T("Transform (JSON: rename + constants, blank = none)")}</label>
         <textarea className="form-input mono" rows={5} value={form.transform}
                   onChange={set('transform')} placeholder={TRANSFORM_PLACEHOLDER} />
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
         <div className="form-group" style={{ flex: 1 }}>
-          <label>Rate (per sec)</label>
+          <label>{T("Rate (per sec)")}</label>
           <input className="form-input" type="number" value={form.rate_limit_per_second}
                  onChange={set('rate_limit_per_second')} />
         </div>
         <div className="form-group" style={{ flex: 1 }}>
-          <label>Batch size</label>
+          <label>{T("Batch size")}</label>
           <input className="form-input" type="number" value={form.batch_size}
                  onChange={set('batch_size')} />
         </div>
         <div className="form-group" style={{ flex: 1 }}>
-          <label>Debounce (sec)</label>
+          <label>{T("Debounce (sec)")}</label>
           <input className="form-input" type="number" value={form.debounce_seconds}
                  onChange={set('debounce_seconds')} />
         </div>
@@ -171,7 +173,7 @@ export default function Channels() {
       const data = await res.json();
       setChannels(data.channels || []);
     } else {
-      setPageError('Could not load channels.');
+      setPageError(T("Could not load channels."));
     }
     setLoading(false);
   }
@@ -186,7 +188,7 @@ export default function Channels() {
     const res = await api.post('/admin/channels', body);
     const data = await res.json().catch(() => ({}));
     if (res.ok) { setShowCreate(false); setForm(emptyForm()); load(); }
-    else { setCreateError(data.detail || data.error || 'Create failed.'); }
+    else { setCreateError(TMsg(data.detail) || TMsg(data.error) || 'Create failed.'); }
   }
 
   async function submitEdit() {
@@ -196,7 +198,7 @@ export default function Channels() {
     const res = await api.patch(`/admin/channels/${editing.channel_id}`, body);
     const data = await res.json().catch(() => ({}));
     if (res.ok) { setEditing(null); load(); }
-    else { setEditError(data.detail || data.error || 'Update failed.'); }
+    else { setEditError(TMsg(data.detail) || TMsg(data.error) || 'Update failed.'); }
   }
 
   async function setStatus(channel, status) {
@@ -221,17 +223,17 @@ export default function Channels() {
   }
 
   const columns = [
-    { key: 'channel_id', label: 'Channel', mono: true },
-    { key: 'display_name', label: 'Name' },
+    { key: 'channel_id', label: T("Channel"), mono: true },
+    { key: 'display_name', label: T("Name") },
     {
-      key: 'status', label: 'Status',
+      key: 'status', label: T("Status"),
       render: (r) => {
         const b = STATUS_BADGE[r.status] || STATUS_BADGE.active;
         return <Badge label={b.label} color={b.color} />;
       },
     },
-    { key: 'item_count', label: 'Items' },
-    { key: 'dirty_count', label: 'Pending' },
+    { key: 'item_count', label: T("Items") },
+    { key: 'dirty_count', label: T("Pending") },
     {
       key: 'dlq_count', label: 'DLQ',
       render: (r) => (
@@ -241,9 +243,9 @@ export default function Channels() {
       ),
     },
     {
-      key: 'last_published_at', label: 'Last publish',
+      key: 'last_published_at', label: T("Last publish"),
       render: (r) => (r.last_published_at
-        ? new Date(r.last_published_at).toLocaleString() : '—'),
+        ? formatDateTime(r.last_published_at) : '—'),
     },
     {
       key: 'actions', label: '',
@@ -251,15 +253,15 @@ export default function Channels() {
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="btn btn-sm" onClick={() => {
             setEditing(r); setEditForm(rowToForm(r)); setEditError('');
-          }}>Edit</button>
+          }}>{T("Edit")}</button>
           {r.status === 'active' ? (
-            <button className="btn btn-sm" onClick={() => setStatus(r, 'paused')}>Pause</button>
+            <button className="btn btn-sm" onClick={() => setStatus(r, 'paused')}>{T("Pause")}</button>
           ) : (
-            <button className="btn btn-sm" onClick={() => setStatus(r, 'active')}>Resume</button>
+            <button className="btn btn-sm" onClick={() => setStatus(r, 'active')}>{T("Resume")}</button>
           )}
           <button className="btn btn-sm" onClick={() => openDlq(r)}>DLQ</button>
           <button className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(r)}>
-            Delete
+            {T("Delete")}
           </button>
         </div>
       ),
@@ -268,26 +270,26 @@ export default function Channels() {
 
   return (
     <div>
-      <PageHeader title="Channels">
+      <PageHeader title={T("Channels")}>
         <button className="btn btn-primary" onClick={() => {
           setForm(emptyForm()); setCreateError(''); setShowCreate(true);
-        }}>New channel</button>
+        }}>{T("New channel")}</button>
       </PageHeader>
 
-      {pageError && <div className="form-error">{pageError}</div>}
+      {pageError && <div className="form-error">{TMsg(pageError)}</div>}
 
       {loading ? (
-        <p style={{ color: 'var(--text-secondary)' }}>Loading&hellip;</p>
+        <p style={{ color: 'var(--text-secondary)' }}>{T("Loading…")}</p>
       ) : (
         <DataTable rowKey="channel_id" columns={columns} data={channels}
-                   emptyMessage="No channels configured yet." />
+                   emptyMessage={T("No channels configured yet.")} />
       )}
 
       {showCreate && (
-        <Modal title="New channel" onClose={() => setShowCreate(false)} footer={
+        <Modal title={T("New channel")} onClose={() => setShowCreate(false)} footer={
           <>
-            <button className="btn" onClick={() => setShowCreate(false)}>Cancel</button>
-            <button className="btn btn-primary" onClick={submitCreate}>Create</button>
+            <button className="btn" onClick={() => setShowCreate(false)}>{T("Cancel")}</button>
+            <button className="btn btn-primary" onClick={submitCreate}>{T("Create")}</button>
           </>
         }>
           {createError && <div className="form-error">{createError}</div>}
@@ -296,10 +298,10 @@ export default function Channels() {
       )}
 
       {editing && (
-        <Modal title={`Edit ${editing.channel_id}`} onClose={() => setEditing(null)} footer={
+        <Modal title={TF("Edit {}", editing.channel_id)} onClose={() => setEditing(null)} footer={
           <>
-            <button className="btn" onClick={() => setEditing(null)}>Cancel</button>
-            <button className="btn btn-primary" onClick={submitEdit}>Save</button>
+            <button className="btn" onClick={() => setEditing(null)}>{T("Cancel")}</button>
+            <button className="btn btn-primary" onClick={submitEdit}>{T("Save")}</button>
           </>
         }>
           {editError && <div className="form-error">{editError}</div>}
@@ -308,35 +310,34 @@ export default function Channels() {
       )}
 
       {confirmDelete && (
-        <Modal title="Revoke channel" onClose={() => setConfirmDelete(null)} footer={
+        <Modal title={T("Revoke channel")} onClose={() => setConfirmDelete(null)} footer={
           <>
-            <button className="btn" onClick={() => setConfirmDelete(null)}>Cancel</button>
-            <button className="btn btn-danger" onClick={doDelete}>Revoke</button>
+            <button className="btn" onClick={() => setConfirmDelete(null)}>{T("Cancel")}</button>
+            <button className="btn btn-danger" onClick={doDelete}>{T("Revoke")}</button>
           </>
         }>
           <p>
-            Revoke <span className="mono">{confirmDelete.channel_id}</span>? The
-            publisher stops sending to it; the config is kept for the record.
+            {T("Revoke")} <span className="mono">{confirmDelete.channel_id}</span>{T("? The publisher stops sending to it; the config is kept for the record.")}
           </p>
         </Modal>
       )}
 
       {dlqChannel && (
-        <Modal title={`DLQ — ${dlqChannel.channel_id}`}
+        <Modal title={TF("DLQ — {}", dlqChannel.channel_id)}
                onClose={() => setDlqChannel(null)} size="large">
           {dlqRows.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)' }}>No parked rows.</p>
+            <p style={{ color: 'var(--text-secondary)' }}>{T("No parked rows.")}</p>
           ) : (
             <DataTable
               rowKey="item_id"
               columns={[
                 { key: 'sku', label: 'SKU', mono: true },
-                { key: 'available_qty', label: 'Available' },
-                { key: 'attempt_count', label: 'Attempts' },
-                { key: 'last_error', label: 'Last error' },
+                { key: 'available_qty', label: T("Available") },
+                { key: 'attempt_count', label: T("Attempts") },
+                { key: 'last_error', label: T("Last error") },
               ]}
               data={dlqRows}
-              emptyMessage="No parked rows."
+              emptyMessage={T("No parked rows.")}
             />
           )}
         </Modal>

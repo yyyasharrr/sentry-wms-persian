@@ -37,6 +37,7 @@ vi.mock('../warehouse.jsx', () => ({
 }));
 
 import Backorders from '../pages/Backorders.jsx';
+import { en } from './enText.js';
 
 const json = (body, status = 200) => Promise.resolve({
   ok: status >= 200 && status < 300,
@@ -108,26 +109,26 @@ describe('Backorders queue click-through ()', () => {
   it('opens the order in place instead of navigating to Sales Orders', async () => {
     wire();
     renderAt();
-    const cell = await screen.findByText('SO-900-BO');
+    const cell = await screen.findByText(en('SO-900-BO'));
 
     await act(async () => { fireEvent.click(cell); });
 
     // The order modal is up...
-    await waitFor(() => expect(screen.getByText('Order Summary')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(en('Order Summary'))).toBeTruthy());
     // ...the Sales Orders page was never reached...
-    expect(screen.queryByText('SALES ORDERS PAGE')).toBeNull();
+    expect(screen.queryByText(en('SALES ORDERS PAGE'))).toBeNull();
     expect(here.path.startsWith('/backorders')).toBe(true);
     // ...and the queue is still behind it.
-    expect(screen.getByText('Backorders')).toBeTruthy();
+    expect(screen.getByText(en('Backorders'))).toBeTruthy();
   });
 
   it('defaults to the Waiting tab and puts it in the URL when switched', async () => {
     wire();
     renderAt();
-    await screen.findByText('SO-900-BO');
+    await screen.findByText(en('SO-900-BO'));
     expect(backordersCalls()[0]).toContain('tab=waiting');
 
-    await act(async () => { fireEvent.click(screen.getByText('Ready to Ship')); });
+    await act(async () => { fireEvent.click(screen.getByText(en('Ready to Ship'))); });
 
     await waitFor(() => expect(here.path).toContain('tab=ready-to-ship'));
     expect(backordersCalls().some((p) => p.includes('tab=ready-to-ship'))).toBe(true);
@@ -139,7 +140,7 @@ describe('Backorders queue click-through ()', () => {
     await waitFor(() => expect(backordersCalls().length).toBeGreaterThan(0));
     // The queue the operator linked to is the one that gets fetched.
     expect(backordersCalls()[0]).toContain('tab=ready-to-ship');
-    expect(screen.getByRole('tab', { name: 'Ready to Ship' }).getAttribute('aria-selected'))
+    expect(screen.getByRole('tab', { name: en('Ready to Ship') }).getAttribute('aria-selected'))
       .toBe('true');
   });
 
@@ -154,8 +155,8 @@ describe('Backorders queue click-through ()', () => {
   it('keeps other query params when the tab changes', async () => {
     wire();
     renderAt('/backorders?warehouse=3');
-    await screen.findByText('SO-900-BO');
-    await act(async () => { fireEvent.click(screen.getByText('Ready to Ship')); });
+    await screen.findByText(en('SO-900-BO'));
+    await act(async () => { fireEvent.click(screen.getByText(en('Ready to Ship'))); });
     await waitFor(() => expect(here.path).toContain('tab=ready-to-ship'));
     expect(here.path).toContain('warehouse=3');
   });
@@ -163,25 +164,25 @@ describe('Backorders queue click-through ()', () => {
   it('Cancel opens the cancel confirm, not the order', async () => {
     wire();
     renderAt();
-    await screen.findByText('SO-900-BO');
+    await screen.findByText(en('SO-900-BO'));
 
-    await act(async () => { fireEvent.click(screen.getByText('Cancel')); });
+    await act(async () => { fireEvent.click(screen.getByText(en('Cancel'))); });
 
-    expect(screen.getByText('Cancel backorder SO-900-BO?')).toBeTruthy();
+    expect(screen.getByText(/Cancel backorder SO-900-BO\?|لغو پیش‌سفارش SO-900-BO؟/)).toBeTruthy();
     // stopPropagation held: the order modal did not also open.
-    expect(screen.queryByText('Order Summary')).toBeNull();
+    expect(screen.queryByText(en('Order Summary'))).toBeNull();
   });
 
   it('closing the modal leaves the operator on their tab', async () => {
     wire();
     renderAt('/backorders?tab=ready-to-ship');
-    const cell = await screen.findByText('SO-900-BO');
+    const cell = await screen.findByText(en('SO-900-BO'));
     await act(async () => { fireEvent.click(cell); });
-    await waitFor(() => expect(screen.getByText('Order Summary')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(en('Order Summary'))).toBeTruthy());
 
-    await act(async () => { fireEvent.click(screen.getByText('Close')); });
+    await act(async () => { fireEvent.click(screen.getByText(en('Close'))); });
 
-    await waitFor(() => expect(screen.queryByText('Order Summary')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(en('Order Summary'))).toBeNull());
     expect(here.path).toContain('tab=ready-to-ship');
   });
 });

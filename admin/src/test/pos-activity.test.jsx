@@ -16,6 +16,7 @@ vi.mock('../api.js', () => ({
 vi.mock('../warehouse.jsx', () => ({ warehouseRequired: () => null }));
 
 import POSActivity from '../pages/POSActivity.jsx';
+import { en } from './enText.js';
 
 const json = (body) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
 
@@ -72,17 +73,17 @@ describe('POSActivity', () => {
     wire(SUMMARY);
     const { container, findByText, getAllByText } = render(<MemoryRouter><POSActivity /></MemoryRouter>);
 
-    await findByText('$11,222.27');               // net revenue hero
-    await findByText('Phone Orders');              // channel KPI (unique; filter says "Phone Order")
-    await findByText('This Week');
-    await findByText('Avg Sale');
+    await findByText(en('$11,222.27'));               // net revenue hero
+    await findByText(en('Phone Orders'));              // channel KPI (unique; filter says "Phone Order")
+    await findByText(en('This Week'));
+    await findByText(en('Avg Sale'));
     await waitFor(() => {
       expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2); // pace + week charts
       expect(container.querySelectorAll('.pos-bar').length).toBeGreaterThan(0);   // weekly bars
       expect(container.querySelectorAll('.pos-splitseg').length).toBeGreaterThan(0); // splits
     });
-    await findByText('POS-9001');
-    expect(getAllByText(/vs\. yesterday|vs last week/).length).toBeGreaterThan(0);
+    await findByText(en('POS-9001'));
+    expect(getAllByText(en(/vs\. yesterday|vs last week/)).length).toBeGreaterThan(0);
   });
 
   it('degrades gracefully with no revenue', async () => {
@@ -96,7 +97,7 @@ describe('POSActivity', () => {
       active_terminals: [],
     });
     const { findByText } = render(<MemoryRouter><POSActivity /></MemoryRouter>);
-    await findByText('No POS revenue today or yesterday.');
-    await findByText('No revenue this week or last.');
+    await findByText(en('No POS revenue today or yesterday.'));
+    await findByText(en('No revenue this week or last.'));
   });
 });

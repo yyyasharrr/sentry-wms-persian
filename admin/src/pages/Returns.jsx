@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 
@@ -7,7 +8,7 @@ import { useAuth } from '../auth.jsx';
 // their own PageHeader + state. Both gate on the sales-orders page key today.
 const TABS = [
   { to: 'rma', label: 'RMA', pageKey: 'sales-orders' },
-  { to: 'refunds', label: 'Refunds', pageKey: 'sales-orders' },
+  { to: 'refunds', label: T("Refunds"), pageKey: 'sales-orders' },
 ];
 
 export default function Returns() {
@@ -24,7 +25,7 @@ export default function Returns() {
     if (visibleTabs.length === 0) {
       return (
         <div style={{ padding: 24, color: 'var(--text-secondary)' }}>
-          No returns pages granted to your account.
+          {T("No returns pages granted to your account.")}
         </div>
       );
     }

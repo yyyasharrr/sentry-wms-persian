@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -37,7 +39,7 @@ function OrdersCell({ batch }) {
   }
   const orders = batch.orders || [];
   if (orders.length === 0) {
-    return <span style={{ color: 'var(--text-secondary)' }}>(none)</span>;
+    return <span style={{ color: 'var(--text-secondary)' }}>{T("(none)")}</span>;
   }
   return (
     <div style={{ fontSize: 12, lineHeight: 1.4 }}>
@@ -71,7 +73,7 @@ export default function PickingBatches() {
       setRows(data.pick_batches || []);
     } else {
       setRows([]);
-      setActionError('Failed to load pick batches.');
+      setActionError(T("Failed to load pick batches."));
     }
     setLoading(false);
   }, [warehouseId]);
@@ -98,7 +100,7 @@ export default function PickingBatches() {
     if (!res?.ok) {
       let data = null;
       try { data = await res?.json(); } catch { /* non-JSON */ }
-      setDeleteError(data?.detail || data?.error || 'Failed to release batch.');
+      setDeleteError(TMsg(data?.detail) || TMsg(data?.error) || 'Failed to release batch.');
       return;
     }
     let data = null;
@@ -115,21 +117,21 @@ export default function PickingBatches() {
   }
 
   const columns = [
-    { key: 'batch_number', label: 'Batch #', mono: true },
+    { key: 'batch_number', label: T("Batch #"), mono: true },
     {
       key: 'kind',
-      label: 'Type',
+      label: T("Type"),
       render: (r) => <StatusTag status={r.kind} />,
     },
-    { key: 'orders', label: 'Orders', render: (r) => <OrdersCell batch={r} /> },
+    { key: 'orders', label: T("Orders"), render: (r) => <OrdersCell batch={r} /> },
     {
       key: 'assigned_to',
-      label: 'Picker',
+      label: T("Picker"),
       render: (r) => r.assigned_to || <span style={{ color: 'var(--text-secondary)' }}>-</span>,
     },
     {
       key: 'progress',
-      label: 'Progress',
+      label: T("Progress"),
       render: (r) => (
         <span className="mono">{r.completed_tasks}/{r.total_tasks}</span>
       ),
@@ -137,15 +139,15 @@ export default function PickingBatches() {
     },
     {
       key: 'created_at',
-      label: 'Age',
+      label: T("Age"),
       render: (r) => (
-        <span title={r.created_at ? new Date(r.created_at).toLocaleString() : ''}>
+        <span title={r.created_at ? formatDateTime(r.created_at) : ''}>
           {formatAge(r.created_at)}
         </span>
       ),
       csvValue: (r) => formatAge(r.created_at),
     },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
     {
       key: 'actions',
       label: '',
@@ -154,17 +156,17 @@ export default function PickingBatches() {
           <button
             className="btn btn-sm"
             disabled
-            title="Transfer-order batch. Release it from the Transfer Orders screen."
+            title={T("Transfer-order batch. Release it from the Transfer Orders screen.")}
           >
-            Delete
+            {T("Delete")}
           </button>
         ) : (
           <button
             className="btn btn-sm btn-danger"
             onClick={(e) => { e.stopPropagation(); openDelete(r); }}
-            title="Release this batch and free its orders"
+            title={T("Release this batch and free its orders")}
           >
-            Delete
+            {T("Delete")}
           </button>
         )
       ),
@@ -173,9 +175,9 @@ export default function PickingBatches() {
 
   return (
     <div>
-      <PageHeader title="Picking Batches">
+      <PageHeader title={T("Picking Batches")}>
         <button className="btn btn-sm" onClick={load} disabled={loading}>
-          {loading ? 'Refreshing...' : 'Refresh'}
+          {loading ? T("Refreshing...") : T("Refresh")}
         </button>
       </PageHeader>
 
@@ -201,36 +203,32 @@ export default function PickingBatches() {
 
       <div className="section">
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 12 }}>
-          Active pick batches hold the lock that keeps an order out of any
-          other pick round. Releasing a batch unwinds it -- allocations are
-          freed and picked units are returned to their source bins in the
-          WMS -- and the orders become pickable again. You are responsible
-          for physically returning anything a picker already pulled.
+          {T("Active pick batches hold the lock that keeps an order out of any other pick round. Releasing a batch unwinds it -- allocations are freed and picked units are returned to their source bins in the WMS -- and the orders become pickable again. You are responsible for physically returning anything a picker already pulled.")}
         </p>
         <DataTable
           rowKey="batch_id"
           columns={columns}
           data={rows}
           loading={loading}
-          emptyMessage="No active pick batches in this warehouse."
+          emptyMessage={T("No active pick batches in this warehouse.")}
         />
       </div>
 
       {deleteTarget && (
         <Modal
-          title={`Release batch ${deleteTarget.batch_number}?`}
+          title={TF("Release batch {}?", deleteTarget.batch_number)}
           onClose={closeDelete}
           footer={
             <>
               <button className="btn" onClick={closeDelete} disabled={deleteSubmitting}>
-                Keep Batch
+                {T("Keep Batch")}
               </button>
               <button
                 className="btn btn-danger"
                 onClick={submitDelete}
                 disabled={deleteSubmitting}
               >
-                {deleteSubmitting ? 'Releasing...' : 'Release Batch'}
+                {deleteSubmitting ? T("Releasing...") : T("Release Batch")}
               </button>
             </>
           }
@@ -239,17 +237,13 @@ export default function PickingBatches() {
             <div className="form-error" style={{ marginBottom: 12 }}>{deleteError}</div>
           )}
           <p style={{ fontSize: 13, marginBottom: 12 }}>
-            This cancels <strong>{deleteTarget.batch_number}</strong> and unwinds
-            every effect: reserved stock is freed, anything already picked is
-            restored to its source bin in the WMS, and these orders become
-            pickable again:
+            {T("This cancels")} <strong>{deleteTarget.batch_number}</strong> {T("and unwinds every effect: reserved stock is freed, anything already picked is restored to its source bin in the WMS, and these orders become pickable again:")}
           </p>
           <div style={{ fontSize: 13, marginBottom: 12 }}>
             <OrdersCell batch={deleteTarget} />
           </div>
           <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-            Picked-but-unshipped units are returned in the system only. Make
-            sure the picker physically returns them to the shelf.
+            {T("Picked-but-unshipped units are returned in the system only. Make sure the picker physically returns them to the shelf.")}
           </p>
         </Modal>
       )}

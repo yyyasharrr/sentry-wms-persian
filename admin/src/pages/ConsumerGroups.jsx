@@ -1,12 +1,14 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
 
-function formatDate(iso) {
+function fmtDate(iso) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString();
+  return formatDateTime(iso);
 }
 
 export default function ConsumerGroups() {
@@ -54,12 +56,12 @@ export default function ConsumerGroups() {
     if (cgRes?.ok) {
       setGroups((await cgRes.json()).consumer_groups || []);
     } else {
-      setPageError('Failed to load consumer groups');
+      setPageError(T("Failed to load consumer groups"));
     }
     if (coRes?.ok) {
       setConnectors((await coRes.json()).connectors || []);
     } else {
-      setPageError('Failed to load connector registry');
+      setPageError(T("Failed to load connector registry"));
     }
     setLoading(false);
   }
@@ -90,7 +92,7 @@ export default function ConsumerGroups() {
     if (!editConnector) return;
     setEditConnectorError('');
     if (!editConnectorName.trim()) {
-      setEditConnectorError('Display name is required');
+      setEditConnectorError(T("Display name is required"));
       return;
     }
     if (editConnectorName.trim() === editConnector.display_name) {
@@ -106,7 +108,7 @@ export default function ConsumerGroups() {
       setEditConnector(null);
       loadAll();
     } else {
-      setEditConnectorError(body?.error || 'Failed to update connector');
+      setEditConnectorError(TMsg(body?.error) || 'Failed to update connector');
     }
   }
 
@@ -130,7 +132,7 @@ export default function ConsumerGroups() {
       return;
     }
     setConfirmDeleteConnector(null);
-    setPageError(body?.error || 'Failed to delete connector');
+    setPageError(TMsg(body?.error) || 'Failed to delete connector');
   }
 
   function openEditGroup(g) {
@@ -142,7 +144,7 @@ export default function ConsumerGroups() {
   async function submitCreateConnector() {
     setConnectorError('');
     if (!connectorForm.connector_id.trim() || !connectorForm.display_name.trim()) {
-      setConnectorError('Both fields are required'); return;
+      setConnectorError(T("Both fields are required")); return;
     }
     const res = await api.post('/admin/connector-registry', {
       connector_id: connectorForm.connector_id.trim(),
@@ -153,22 +155,22 @@ export default function ConsumerGroups() {
       setShowCreateConnector(false);
       loadAll();
     } else {
-      setConnectorError(body?.error || 'Failed to create connector');
+      setConnectorError(TMsg(body?.error) || 'Failed to create connector');
     }
   }
 
   async function submitCreateGroup() {
     setGroupError('');
-    if (!groupForm.consumer_group_id.trim()) { setGroupError('Group ID is required'); return; }
-    if (!groupForm.connector_id) { setGroupError('Connector is required'); return; }
+    if (!groupForm.consumer_group_id.trim()) { setGroupError(T("Group ID is required")); return; }
+    if (!groupForm.connector_id) { setGroupError(T("Connector is required")); return; }
     let parsed;
     try {
       parsed = JSON.parse(groupForm.subscription || '{}');
     } catch {
-      setGroupError('Subscription must be valid JSON'); return;
+      setGroupError(T("Subscription must be valid JSON")); return;
     }
     if (typeof parsed !== 'object' || Array.isArray(parsed) || parsed === null) {
-      setGroupError('Subscription must be a JSON object'); return;
+      setGroupError(T("Subscription must be a JSON object")); return;
     }
     const res = await api.post('/admin/consumer-groups', {
       consumer_group_id: groupForm.consumer_group_id.trim(),
@@ -180,7 +182,7 @@ export default function ConsumerGroups() {
       setShowCreateGroup(false);
       loadAll();
     } else {
-      setGroupError(body?.error || 'Failed to create group');
+      setGroupError(TMsg(body?.error) || 'Failed to create group');
     }
   }
 
@@ -190,10 +192,10 @@ export default function ConsumerGroups() {
     try {
       parsed = JSON.parse(editSubscription || '{}');
     } catch {
-      setEditError('Subscription must be valid JSON'); return;
+      setEditError(T("Subscription must be valid JSON")); return;
     }
     if (typeof parsed !== 'object' || Array.isArray(parsed) || parsed === null) {
-      setEditError('Subscription must be a JSON object'); return;
+      setEditError(T("Subscription must be a JSON object")); return;
     }
     const res = await api.patch(`/admin/consumer-groups/${editGroup.consumer_group_id}`, {
       subscription: parsed,
@@ -203,7 +205,7 @@ export default function ConsumerGroups() {
       setEditGroup(null);
       loadAll();
     } else {
-      setEditError(body?.error || 'Failed to update');
+      setEditError(TMsg(body?.error) || 'Failed to update');
     }
   }
 
@@ -215,17 +217,17 @@ export default function ConsumerGroups() {
     } else {
       const body = await res?.json();
       setConfirmDelete(null);
-      setPageError(body?.error || 'Delete failed');
+      setPageError(TMsg(body?.error) || 'Delete failed');
     }
   }
 
   const columns = [
-    { key: 'consumer_group_id', label: 'Group ID', mono: true },
-    { key: 'connector_id', label: 'Connector', mono: true },
-    { key: 'last_cursor', label: 'Cursor' },
+    { key: 'consumer_group_id', label: T("Group ID"), mono: true },
+    { key: 'connector_id', label: T("Connector"), mono: true },
+    { key: 'last_cursor', label: T("Cursor") },
     {
       key: 'subscription',
-      label: 'Subscription',
+      label: T("Subscription"),
       render: (r) => {
         const s = r.subscription || {};
         const keys = Object.keys(s);
@@ -237,16 +239,16 @@ export default function ConsumerGroups() {
         );
       },
     },
-    { key: 'last_heartbeat', label: 'Heartbeat', render: (r) => formatDate(r.last_heartbeat) },
+    { key: 'last_heartbeat', label: T("Heartbeat"), render: (r) => fmtDate(r.last_heartbeat) },
     {
       key: 'actions',
       label: '',
       render: (r) => (
         <div style={{ display: 'flex', gap: 4 }}>
           <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEditGroup(r); }}
-                  aria-label="Edit" title="Edit subscription">&#9998;</button>
+                  aria-label={T("Edit")} title={T("Edit subscription")}>&#9998;</button>
           <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); setConfirmDelete(r); }}
-                  aria-label="Delete" title="Delete">&#128465;</button>
+                  aria-label={T("Delete")} title={T("Delete")}>&#128465;</button>
         </div>
       ),
     },
@@ -254,20 +256,20 @@ export default function ConsumerGroups() {
 
   return (
     <div>
-      <PageHeader title="Consumer groups">
+      <PageHeader title={T("Consumer groups")}>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn" onClick={() => setShowConnectors(true)}>View connectors</button>
-          <button className="btn" onClick={openCreateConnector}>New connector</button>
+          <button className="btn" onClick={() => setShowConnectors(true)}>{T("View connectors")}</button>
+          <button className="btn" onClick={openCreateConnector}>{T("New connector")}</button>
           <button className="btn btn-primary" onClick={openCreateGroup} disabled={connectors.length === 0}>
-            New group
+            {T("New group")}
           </button>
         </div>
       </PageHeader>
 
-      {pageError && <div className="form-error" style={{ marginBottom: 12 }}>{pageError}</div>}
+      {pageError && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(pageError)}</div>}
       {connectors.length === 0 && !loading && (
         <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 12 }}>
-          Create a connector first to provision consumer groups.
+          {T("Create a connector first to provision consumer groups.")}
         </div>
       )}
 
@@ -275,23 +277,23 @@ export default function ConsumerGroups() {
         rowKey="consumer_group_id"
         columns={columns}
         data={groups}
-        emptyMessage={loading ? 'Loading…' : 'No consumer groups yet'}
+        emptyMessage={loading ? T("Loading…") : T("No consumer groups yet")}
       />
 
       {showCreateGroup && (
         <Modal
-          title="New consumer group"
+          title={T("New consumer group")}
           onClose={() => setShowCreateGroup(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowCreateGroup(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitCreateGroup}>Create</button>
+              <button className="btn" onClick={() => setShowCreateGroup(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitCreateGroup}>{T("Create")}</button>
             </>
           }
         >
           {groupError && <div className="form-error" style={{ marginBottom: 12 }}>{groupError}</div>}
           <div className="form-group">
-            <label>Group ID</label>
+            <label>{T("Group ID")}</label>
             <input
               className="form-input"
               value={groupForm.consumer_group_id}
@@ -300,7 +302,7 @@ export default function ConsumerGroups() {
             />
           </div>
           <div className="form-group">
-            <label>Connector</label>
+            <label>{T("Connector")}</label>
             <select
               className="form-input"
               value={groupForm.connector_id}
@@ -314,7 +316,7 @@ export default function ConsumerGroups() {
             </select>
           </div>
           <div className="form-group">
-            <label>Subscription (JSON object)</label>
+            <label>{T("Subscription (JSON object)")}</label>
             <textarea
               className="form-input"
               rows={6}
@@ -323,8 +325,7 @@ export default function ConsumerGroups() {
               style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}
             />
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-              Optional. Supported keys: <code>event_types</code>, <code>warehouse_ids</code>.
-              Unknown keys are stored but ignored on the hot path.
+              {T("Optional. Supported keys:")} <code>event_types</code>, <code>warehouse_ids</code>{T(". Unknown keys are stored but ignored on the hot path.")}
             </div>
           </div>
         </Modal>
@@ -332,18 +333,18 @@ export default function ConsumerGroups() {
 
       {showCreateConnector && (
         <Modal
-          title="New connector"
+          title={T("New connector")}
           onClose={() => setShowCreateConnector(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowCreateConnector(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitCreateConnector}>Create</button>
+              <button className="btn" onClick={() => setShowCreateConnector(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitCreateConnector}>{T("Create")}</button>
             </>
           }
         >
           {connectorError && <div className="form-error" style={{ marginBottom: 12 }}>{connectorError}</div>}
           <div className="form-group">
-            <label>Connector ID</label>
+            <label>{T("Connector ID")}</label>
             <input
               className="form-input"
               value={connectorForm.connector_id}
@@ -352,12 +353,12 @@ export default function ConsumerGroups() {
             />
           </div>
           <div className="form-group">
-            <label>Display name</label>
+            <label>{T("Display name")}</label>
             <input
               className="form-input"
               value={connectorForm.display_name}
               onChange={(e) => setConnectorForm({ ...connectorForm, display_name: e.target.value })}
-              placeholder="Fabric Production"
+              placeholder={T("Fabric Production")}
             />
           </div>
         </Modal>
@@ -365,18 +366,18 @@ export default function ConsumerGroups() {
 
       {editGroup && (
         <Modal
-          title={`Edit subscription: ${editGroup.consumer_group_id}`}
+          title={TF("Edit subscription: {}", editGroup.consumer_group_id)}
           onClose={() => setEditGroup(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setEditGroup(null)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitEdit}>Save</button>
+              <button className="btn" onClick={() => setEditGroup(null)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitEdit}>{T("Save")}</button>
             </>
           }
         >
           {editError && <div className="form-error" style={{ marginBottom: 12 }}>{editError}</div>}
           <div className="form-group">
-            <label>Subscription (JSON object)</label>
+            <label>{T("Subscription (JSON object)")}</label>
             <textarea
               className="form-input"
               rows={8}
@@ -390,41 +391,39 @@ export default function ConsumerGroups() {
 
       {confirmDelete && (
         <Modal
-          title="Delete consumer group"
+          title={T("Delete consumer group")}
           onClose={() => setConfirmDelete(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmDelete(null)}>Cancel</button>
+              <button className="btn" onClick={() => setConfirmDelete(null)}>{T("Cancel")}</button>
               <button className="btn btn-primary" style={{ background: 'var(--copper)' }}
-                      onClick={() => deleteGroup(confirmDelete)}>Delete</button>
+                      onClick={() => deleteGroup(confirmDelete)}>{T("Delete")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--danger)' }}>
-            Delete {confirmDelete.consumer_group_id}? Connectors that rely on
-            this group for cursor state will start a fresh scan from event_id=0
-            on their next poll.
+            {T("Delete")} {confirmDelete.consumer_group_id}{T("? Connectors that rely on this group for cursor state will start a fresh scan from event_id=0 on their next poll.")}
           </p>
         </Modal>
       )}
 
       {showConnectors && (
         <Modal
-          title="Registered connectors"
+          title={T("Registered connectors")}
           onClose={() => setShowConnectors(false)}
-          footer={<button className="btn" onClick={() => setShowConnectors(false)}>Close</button>}
+          footer={<button className="btn" onClick={() => setShowConnectors(false)}>{T("Close")}</button>}
         >
           {connectors.length === 0 ? (
             <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              No connectors registered yet.
+              {T("No connectors registered yet.")}
             </div>
           ) : (
             <DataTable
               rowKey="connector_id"
               columns={[
-                { key: 'connector_id', label: 'Connector ID', render: (r) => <span className="mono">{r.connector_id}</span> },
-                { key: 'display_name', label: 'Display name' },
-                { key: 'created_at', label: 'Created', render: (r) => formatDate(r.created_at) },
+                { key: 'connector_id', label: T("Connector ID"), render: (r) => <span className="mono">{r.connector_id}</span> },
+                { key: 'display_name', label: T("Display name") },
+                { key: 'created_at', label: T("Created"), render: (r) => fmtDate(r.created_at) },
                 {
                   key: 'actions',
                   label: '',
@@ -433,16 +432,16 @@ export default function ConsumerGroups() {
                       <button
                         className="btn btn-sm"
                         onClick={(e) => { e.stopPropagation(); openEditConnector(r); }}
-                        aria-label="Edit"
-                        title="Edit"
+                        aria-label={T("Edit")}
+                        title={T("Edit")}
                       >
                         &#9998;
                       </button>
                       <button
                         className="btn btn-sm btn-danger"
                         onClick={(e) => { e.stopPropagation(); setDeleteConnectorError(null); setConfirmDeleteConnector(r); }}
-                        aria-label="Delete"
-                        title="Delete"
+                        aria-label={T("Delete")}
+                        title={T("Delete")}
                       >
                         &#128465;
                       </button>
@@ -458,25 +457,25 @@ export default function ConsumerGroups() {
 
       {editConnector && (
         <Modal
-          title={`Edit connector ${editConnector.connector_id}`}
+          title={TF("Edit connector {}", editConnector.connector_id)}
           onClose={() => setEditConnector(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setEditConnector(null)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitEditConnector}>Save</button>
+              <button className="btn" onClick={() => setEditConnector(null)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitEditConnector}>{T("Save")}</button>
             </>
           }
         >
           {editConnectorError && <div className="form-error" style={{ marginBottom: 12 }}>{editConnectorError}</div>}
           <div className="form-group">
-            <label>Connector ID</label>
+            <label>{T("Connector ID")}</label>
             <input className="form-input mono" value={editConnector.connector_id} readOnly disabled />
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-              Connector ID is the FK target for consumer groups and webhook subscriptions; it cannot be renamed.
+              {T("Connector ID is the FK target for consumer groups and webhook subscriptions; it cannot be renamed.")}
             </div>
           </div>
           <div className="form-group">
-            <label>Display name</label>
+            <label>{T("Display name")}</label>
             <input
               className="form-input"
               value={editConnectorName}
@@ -488,31 +487,31 @@ export default function ConsumerGroups() {
 
       {confirmDeleteConnector && (
         <Modal
-          title="Delete connector"
+          title={T("Delete connector")}
           onClose={() => setConfirmDeleteConnector(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmDeleteConnector(null)}>Cancel</button>
+              <button className="btn" onClick={() => setConfirmDeleteConnector(null)}>{T("Cancel")}</button>
               <button
                 className="btn btn-primary"
                 style={{ background: 'var(--danger)' }}
                 onClick={() => deleteConnector(confirmDeleteConnector)}
               >
-                Delete
+                {T("Delete")}
               </button>
             </>
           }
         >
           <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--danger)' }}>
-            Permanently delete connector {confirmDeleteConnector.connector_id}?
+            {T("Permanently delete connector")} {confirmDeleteConnector.connector_id}?
           </p>
           <p style={{ fontSize: 13 }}>
-            Refused while any consumer group or webhook subscription references this connector. Migrate or delete dependents first.
+            {T("Refused while any consumer group or webhook subscription references this connector. Migrate or delete dependents first.")}
           </p>
           {deleteConnectorError && (
             <div className="form-error" style={{ marginTop: 12 }}>
               <div style={{ fontWeight: 600 }}>
-                Connector is in use: {deleteConnectorError.consumer_groups} consumer group{deleteConnectorError.consumer_groups === 1 ? '' : 's'}, {deleteConnectorError.webhook_subscriptions} webhook subscription{deleteConnectorError.webhook_subscriptions === 1 ? '' : 's'}.
+                {T("Connector is in use:")} {deleteConnectorError.consumer_groups} {T("consumer group")}{deleteConnectorError.consumer_groups === 1 ? '' : 's'}, {deleteConnectorError.webhook_subscriptions} {T("webhook subscription")}{deleteConnectorError.webhook_subscriptions === 1 ? '' : 's'}.
               </div>
               <div style={{ fontSize: 12, marginTop: 4 }}>{deleteConnectorError.detail}</div>
             </div>

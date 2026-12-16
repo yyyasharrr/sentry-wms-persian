@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 /**
  * V-021: map backend error responses to user-friendly strings.
  *
@@ -12,29 +13,29 @@
 // they are end-user oriented (not internal diagnostics). Keys map to
 // the user-facing string the UI should show.
 const KNOWN_ERROR_MESSAGES = {
-  validation_error: 'One or more fields have invalid values.',
-  unsupported_media_type: 'That request format is not supported.',
-  'Invalid username or password': 'Wrong username or password.',
-  'Account disabled or deleted': 'Your account is no longer active. Contact an admin.',
-  'Token expired': 'Your session has expired. Please sign in again.',
-  Unauthorized: 'You need to sign in to continue.',
-  Forbidden: 'You do not have permission for that action.',
-  'CSRF token missing or invalid': 'Your session is out of sync. Refresh the page and try again.',
-  'Access denied for this warehouse': 'You do not have access to that warehouse.',
-  'Current password is incorrect': 'Current password is incorrect.',
-  'User not found': 'Account not found.',
+  validation_error: T('One or more fields have invalid values.'),
+  unsupported_media_type: T('That request format is not supported.'),
+  'Invalid username or password': T('Wrong username or password.'),
+  'Account disabled or deleted': T('Your account is no longer active. Contact an admin.'),
+  'Token expired': T('Your session has expired. Please sign in again.'),
+  Unauthorized: T('You need to sign in to continue.'),
+  Forbidden: T('You do not have permission for that action.'),
+  'CSRF token missing or invalid': T('Your session is out of sync. Refresh the page and try again.'),
+  'Access denied for this warehouse': T('You do not have access to that warehouse.'),
+  'Current password is incorrect': T('Current password is incorrect.'),
+  'User not found': T('Account not found.'),
   "Password cannot be 'admin'": "Password cannot be 'admin'.",
-  'Password must be at least 8 characters': 'Password must be at least 8 characters.',
-  'Password must contain at least one letter': 'Password must contain at least one letter.',
-  'Password must contain at least one digit': 'Password must contain at least one digit.',
-  password_change_required: 'You must change your password before continuing.',
+  'Password must be at least 8 characters': T('Password must be at least 8 characters.'),
+  'Password must contain at least one letter': T('Password must contain at least one letter.'),
+  'Password must contain at least one digit': T('Password must contain at least one digit.'),
+  password_change_required: T('You must change your password before continuing.'),
 };
 
-export function friendlyError(payload, fallback = 'Something went wrong. Please try again.') {
+export function friendlyError(payload, fallback = T('Something went wrong. Please try again.')) {
   if (!payload || typeof payload !== 'object') return fallback;
   const code = payload.error;
   if (code && Object.prototype.hasOwnProperty.call(KNOWN_ERROR_MESSAGES, code)) {
-    return KNOWN_ERROR_MESSAGES[code];
+    return T(KNOWN_ERROR_MESSAGES[code]);
   }
   return fallback;
 }

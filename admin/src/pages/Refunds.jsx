@@ -1,3 +1,4 @@
+import { T, TF, TStatus } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -52,18 +53,18 @@ export default function Refunds() {
   }
 
   const columns = [
-    { key: 'so_number', label: 'Refund', mono: true },
-    { key: 'customer_name', label: 'Customer', render: (r) => r.customer_name || '-' },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
+    { key: 'so_number', label: T("Refund"), mono: true },
+    { key: 'customer_name', label: T("Customer"), render: (r) => r.customer_name || '-' },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
     {
-      key: 'created_at', label: 'Refunded', mono: true,
+      key: 'created_at', label: T("Refunded"), mono: true,
       render: (r) => (r.created_at ? r.created_at.slice(0, 10) : '-'),
     },
   ];
 
   return (
     <div>
-      <PageHeader title="Refunds" />
+      <PageHeader title={T("Refunds")} />
       <div className="filter-bar">
         <select
           className="form-select"
@@ -72,13 +73,13 @@ export default function Refunds() {
           onChange={(e) => setStatusFilter(e.target.value)}
         >
           {REFUND_STATUS_OPTIONS.map((s) => (
-            <option key={s} value={s}>{s === 'All' ? 'All statuses' : s}</option>
+            <option key={s} value={s}>{s === "All" ? T("All statuses") : TStatus(s)}</option>
           ))}
         </select>
         <input
           className="form-input"
           style={{ width: 260 }}
-          placeholder="Search by refund number"
+          placeholder={T("Search by refund number")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -89,26 +90,26 @@ export default function Refunds() {
         data={refunds}
         onRowClick={openRefund}
         clickColumn="so_number"
-        emptyMessage="No refunds found"
+        emptyMessage={T("No refunds found")}
       />
 
       {selected && detail && (
         <Modal
-          title={`Refund ${detail.so_number}`}
+          title={TF("Refund {}", detail.so_number)}
           onClose={closeDetail}
-          footer={<button className="btn" onClick={closeDetail}>Close</button>}
+          footer={<button className="btn" onClick={closeDetail}>{T("Close")}</button>}
           size="wide"
         >
           <section className="section">
-            <div className="section-title">Summary</div>
+            <div className="section-title">{T("Summary")}</div>
             <div className="detail-grid detail-grid-2col" style={{ marginBottom: 0 }}>
-              <span className="detail-label">Status</span>
+              <span className="detail-label">{T("Status")}</span>
               <span><StatusTag status={detail.status} /></span>
-              <span className="detail-label">Customer</span>
+              <span className="detail-label">{T("Customer")}</span>
               <span>{detail.customer_name || '-'}</span>
               {detail.parent_so_number && (
                 <>
-                  <span className="detail-label">Original order</span>
+                  <span className="detail-label">{T("Original order")}</span>
                   <span className="mono">{detail.parent_so_number}</span>
                 </>
               )}
@@ -116,14 +117,14 @@ export default function Refunds() {
           </section>
 
           <section className="section" style={{ marginBottom: 0 }}>
-            <div className="section-title">Refunded Lines</div>
+            <div className="section-title">{T("Refunded Lines")}</div>
             {lines.length > 0 ? (
               <table className="lines-table">
                 <thead>
                   <tr>
                     <th>SKU</th>
-                    <th>Item</th>
-                    <th style={{ textAlign: 'right' }}>Qty</th>
+                    <th>{T("Item")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Qty")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -131,13 +132,13 @@ export default function Refunds() {
                     <tr key={l.so_line_id}>
                       <td className="mono">{l.sku}</td>
                       <td style={{ color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                      <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_ordered}</td>
+                      <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_ordered}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No refund lines</p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("No refund lines")}</p>
             )}
           </section>
         </Modal>

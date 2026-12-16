@@ -1,3 +1,4 @@
+import { TF } from '../i18n.js';
 import { describe, it, expect } from 'vitest';
 import {
   carrierFromShipMethod,
@@ -47,7 +48,7 @@ describe('shipMethodDisplay', () => {
   it('annotates a USPS-named method that shipped UPS (the reported bug)', () => {
     const d = shipMethodDisplay({ ship_method: 'USPS Ground Advantage', carrier: 'UPS', tracking_number: '1Z3Y4A390321365319' });
     expect(d.diverged).toBe(true);
-    expect(d.text).toBe('USPS Ground Advantage (shipped UPS)');
+    expect(d.text).toBe(TF('{} (shipped {})', 'USPS Ground Advantage', 'UPS'));
   });
 
   it('leaves a matching carrier untouched', () => {

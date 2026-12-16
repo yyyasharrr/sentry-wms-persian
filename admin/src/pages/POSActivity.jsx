@@ -1,3 +1,4 @@
+import { T, TF, TStatus } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -11,8 +12,8 @@ import './POSActivity.css';
 
 const STATUS_OPTIONS = ['', 'OPEN', 'ALLOCATED', 'PICKED', 'PACKED', 'SHIPPED', 'CANCELLED'];
 const ORDER_TYPE_OPTIONS = ['sale', 'refund', 'all'];
-const CHANNEL_OPTIONS = [['', 'All Channels'], ['counter', 'Counter (POS)'], ['phone', 'Phone Order']];
-const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const CHANNEL_OPTIONS = [['', T('All Channels')], ['counter', T('Counter (POS)')], ['phone', T('Phone Order')]];
+const DOW = [T('Mon'), T('Tue'), T('Wed'), T('Thu'), T('Fri'), T('Sat'), T('Sun')];
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const fmtUsd = (c) => (c == null ? '-' : usd.format(c / 100));
@@ -24,16 +25,16 @@ function fmtShort(c) {
 function fmtHour(h) { const ap = h < 12 ? 'a' : 'p'; let x = h % 12; if (x === 0) x = 12; return `${x}${ap}`; }
 function fmtTs(iso) {
   if (!iso) return '-';
-  try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  try { return new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); }
   catch { return iso; }
 }
 function pct(part, whole) { return whole ? Math.round((part / whole) * 100) : 0; }
 const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }); // YYYY-MM-DD
 function addDays(ymd, n) { const d = new Date(`${ymd}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); }
 function dateLabel(ymd, isToday) {
-  if (isToday) return 'Today';
-  if (ymd === addDays(todayStr(), -1)) return 'Yesterday';
-  try { return new Date(`${ymd}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  if (isToday) return T('Today');
+  if (ymd === addDays(todayStr(), -1)) return T('Yesterday');
+  try { return new Date(`${ymd}T12:00:00`).toLocaleDateString('fa-IR', { weekday: 'short', month: 'short', day: 'numeric' }); }
   catch { return ymd; }
 }
 
@@ -75,32 +76,32 @@ export default function POSActivity() {
   const net = t.net_cents || 0;
   const vsY = summary?.vs_yesterday_cents || 0;
   const wkDelta = pct((wk.this_total_cents || 0) - (wk.last_total_cents || 0), wk.last_total_cents || 0);
-  const asOf = new Date().toLocaleString('en-US', { timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit' });
+  const asOf = new Date().toLocaleString('fa-IR', { timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit' });
   const isToday = summary ? summary.is_today : date === todayStr();
   const selLabel = dateLabel(summary?.date || date, isToday);
-  const priorLabel = isToday ? 'yesterday' : 'prior day';
+  const priorLabel = isToday ? T("Yesterday") : T("prior day");
 
   const columns = [
-    { key: 'so_number', label: 'SO #', mono: true },
-    { key: 'created_at', label: 'Date', render: (r) => fmtTs(r.created_at) },
-    { key: 'channel', label: 'Channel', render: (r) => r.channel || 'POS' },
-    { key: 'status', label: 'Status' },
-    { key: 'terminal_id', label: 'Terminal', mono: true, render: (r) => r.terminal_id || '-' },
-    { key: 'customer_name', label: 'Customer', render: (r) => r.customer_name || '(walk-in)' },
-    { key: 'total_cents', label: 'Total', render: (r) => fmtUsd(r.total_cents) },
-    { key: 'payment_method', label: 'Tender', render: (r) => r.payment_method || '-' },
-    { key: 'external_txn_ref', label: 'Windcave Ref', mono: true, render: (r) => r.external_txn_ref || '-' },
+    { key: 'so_number', label: T("SO #"), mono: true },
+    { key: 'created_at', label: T("Date"), render: (r) => fmtTs(r.created_at) },
+    { key: 'channel', label: T("Channel"), render: (r) => r.channel ? TStatus(r.channel) : 'POS' },
+    { key: 'status', label: T("Status"), render: (r) => TStatus(r.status) },
+    { key: 'terminal_id', label: T("Terminal"), mono: true, render: (r) => r.terminal_id || '-' },
+    { key: 'customer_name', label: T("Customer"), render: (r) => r.customer_name || T("(walk-in)") },
+    { key: 'total_cents', label: T("Total"), render: (r) => fmtUsd(r.total_cents) },
+    { key: 'payment_method', label: T("Tender"), render: (r) => r.payment_method ? TStatus(r.payment_method) : '-' },
+    { key: 'external_txn_ref', label: T("Windcave Ref"), mono: true, render: (r) => r.external_txn_ref || '-' },
   ];
 
   return (
     <div>
-      <PageHeader title="POS Activity">
+      <PageHeader title={T("POS Activity")}>
         <div className="pos-datebar">
-          <button className={`pos-dbtn${date === todayStr() ? ' on' : ''}`} onClick={() => { setDate(todayStr()); setPage(1); }}>Today</button>
-          <button className={`pos-dbtn${date === addDays(todayStr(), -1) ? ' on' : ''}`} onClick={() => { setDate(addDays(todayStr(), -1)); setPage(1); }}>Yesterday</button>
+          <button className={`pos-dbtn${date === todayStr() ? ' on' : ''}`} onClick={() => { setDate(todayStr()); setPage(1); }}>{T("Today")}</button>
+          <button className={`pos-dbtn${date === addDays(todayStr(), -1) ? ' on' : ''}`} onClick={() => { setDate(addDays(todayStr(), -1)); setPage(1); }}>{T("Yesterday")}</button>
           <input type="date" className="form-input pos-dateinput" value={date} max={todayStr()}
             onChange={(e) => { if (e.target.value) { setDate(e.target.value); setPage(1); } }} />
-          <button className="btn" onClick={() => { loadSummary(); loadOrders(); }}>Refresh</button>
+          <button className="btn" onClick={() => { loadSummary(); loadOrders(); }}>{T("Refresh")}</button>
         </div>
       </PageHeader>
 
@@ -109,79 +110,79 @@ export default function POSActivity() {
         <div className="pos-card">
           <div className="pos-hero-top">
             <div>
-              <div className="pos-eyebrow">Net Revenue · {selLabel}</div>
+              <div className="pos-eyebrow">{T("Net Revenue ·")} {selLabel}</div>
               <div className="pos-net">{fmtUsd(net)}</div>
-              <DeltaPill cents={vsY} suffix={`vs. ${priorLabel}`} />
+              <DeltaPill cents={vsY} suffix={TF("vs. {}", priorLabel)} />
               <div className="pos-net-sub">
-                <b>{t.sales_count || 0}</b> sales · <b>{t.refund_count || 0}</b> refunds · avg <b>{fmtUsd(t.avg_sale_cents || 0)}</b>
+                <b>{t.sales_count || 0}</b> {T("sales ·")} <b>{t.refund_count || 0}</b> {T("refunds · avg")} <b>{fmtUsd(t.avg_sale_cents || 0)}</b>
               </div>
             </div>
             <div className="pos-asof">
-              {isToday ? `as of ${asOf} MT` : selLabel}
+              {isToday ? TF("as of {} MT", asOf) : selLabel}
               <div className="pos-term-chips">
                 {terminals.length === 0
-                  ? <span className="pos-chip">no active terminals</span>
+                  ? <span className="pos-chip">{T("no active terminals")}</span>
                   : terminals.map((id) => <span className="pos-chip" key={id}><span className="dot" />{id}</span>)}
               </div>
             </div>
           </div>
           <div className="pos-legend">
             <span><i className="sw today" /> {selLabel}</span>
-            <span><i className="sw yest" /> {isToday ? 'Yesterday' : 'Prior day'}</span>
+            <span><i className="sw yest" /> {isToday ? T("Yesterday") : T("Prior day")}</span>
           </div>
           <PaceCurve pace={summary?.pace} currentHour={summary?.current_hour ?? 23} />
         </div>
 
         {/* Full KPIs */}
         <div className="pos-kpis">
-          <Kpi label="This Week" value={fmtUsd(wk.this_total_cents || 0)}
-            sub={<DeltaText pct={wkDelta} suffix="vs last week" />} rail="var(--accent)" />
-          <Kpi label="Counter (POS)" value={fmtUsd(t.counter_cents || 0)}
-            sub={`${t.counter_count || 0} sales · ${pct(t.counter_cents, t.sales_total_cents)}%`} rail="var(--copper)" />
-          <Kpi label="Phone Orders" value={fmtUsd(t.phone_cents || 0)}
-            sub={`${t.phone_count || 0} orders · ${pct(t.phone_cents, t.sales_total_cents)}%`} rail="#1e5f8a" />
-          <Kpi label="Avg Sale" value={fmtUsd(t.avg_sale_cents || 0)} sub="per transaction" rail="var(--purple)" />
-          <Kpi label="Refunds" value={t.refund_count || 0} sub={fmtUsd(t.refund_total_cents || 0)} rail="var(--danger)" />
-          <Kpi label="Active Terminals" value={terminals.length || '-'} sub={`last 24h${terminals.length ? ' · ' + terminals.join(', ') : ''}`} rail="var(--success)" />
+          <Kpi label={T("This Week")} value={fmtUsd(wk.this_total_cents || 0)}
+            sub={<DeltaText pct={wkDelta} suffix={T("vs last week")} />} rail="var(--accent)" />
+          <Kpi label={T("Counter (POS)")} value={fmtUsd(t.counter_cents || 0)}
+            sub={TF("{} sales · {}%", t.counter_count || 0, pct(t.counter_cents, t.sales_total_cents))} rail="var(--copper)" />
+          <Kpi label={T("Phone Orders")} value={fmtUsd(t.phone_cents || 0)}
+            sub={TF("{} orders · {}%", t.phone_count || 0, pct(t.phone_cents, t.sales_total_cents))} rail="#1e5f8a" />
+          <Kpi label={T("Avg Sale")} value={fmtUsd(t.avg_sale_cents || 0)} sub={T("per transaction")} rail="var(--purple)" />
+          <Kpi label={T("Refunds")} value={t.refund_count || 0} sub={fmtUsd(t.refund_total_cents || 0)} rail="var(--danger)" />
+          <Kpi label={T("Active Terminals")} value={terminals.length || '-'} sub={TF("last 24h{}", terminals.length ? ' · ' + terminals.join(', ') : '')} rail="var(--success)" />
         </div>
 
         {/* Trend + composition */}
         <div className="pos-row2">
           <div className="pos-card">
-            <div className="pos-panel-title">Daily revenue · this week vs last</div>
+            <div className="pos-panel-title">{T("Daily revenue · this week vs last")}</div>
             <div className="pos-panel-note">
-              {fmtUsd(wk.this_total_cents || 0)} this week ·{' '}
-              <DeltaText pct={wkDelta} suffix="vs last week" inline />
+              {fmtUsd(wk.this_total_cents || 0)} {T("this week ·")}{' '}
+              <DeltaText pct={wkDelta} suffix={T("vs last week")} inline />
             </div>
             <WeekBars week={summary?.week} />
           </div>
           <div className="pos-card">
-            <div className="pos-panel-title">Today's revenue mix</div>
-            <div className="pos-panel-note">how the money came in</div>
-            <SplitBar title="Channel" segs={[
-              { label: 'Counter', cents: t.counter_cents || 0, color: '#c4722a' },
-              { label: 'Phone', cents: t.phone_cents || 0, color: '#1e5f8a' },
+            <div className="pos-panel-title">{T("Today's revenue mix")}</div>
+            <div className="pos-panel-note">{T("how the money came in")}</div>
+            <SplitBar title={T("Channel")} segs={[
+              { label: T("Counter"), cents: t.counter_cents || 0, color: '#c4722a' },
+              { label: T("Phone"), cents: t.phone_cents || 0, color: '#1e5f8a' },
             ]} />
-            <SplitBar title="Tender" segs={tenderSegs(summary?.tenders)} />
+            <SplitBar title={T("Tender")} segs={tenderSegs(summary?.tenders)} />
           </div>
         </div>
 
         {/* Filters + table */}
         <div className="filter-bar">
           <select className="form-select" value={orderType} onChange={(e) => { setOrderType(e.target.value); setPage(1); }} style={{ width: 'auto' }}>
-            {ORDER_TYPE_OPTIONS.map((v) => <option key={v} value={v}>{v === 'all' ? 'All Types' : v[0].toUpperCase() + v.slice(1)}</option>)}
+            {ORDER_TYPE_OPTIONS.map((v) => <option key={v} value={v}>{v === 'all' ? T("All Types") : T(v[0].toUpperCase() + v.slice(1))}</option>)}
           </select>
           <select className="form-select" value={channel} onChange={(e) => { setChannel(e.target.value); setPage(1); }} style={{ width: 'auto' }}>
             {CHANNEL_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
           <select className="form-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} style={{ width: 'auto' }}>
-            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s || 'All Statuses'}</option>)}
+            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s ? TStatus(s) : T("All Statuses")}</option>)}
           </select>
-          <input className="form-input" placeholder="Terminal ID" value={terminalFilter} onChange={(e) => { setTerminalFilter(e.target.value); setPage(1); }} style={{ maxWidth: 200 }} />
+          <input className="form-input" placeholder={T("Terminal ID")} value={terminalFilter} onChange={(e) => { setTerminalFilter(e.target.value); setPage(1); }} style={{ maxWidth: 200 }} />
         </div>
 
         <DataTable rowKey="so_id" columns={columns} data={salesOrders} pagination={pagination} onPageChange={setPage}
-          emptyMessage={loading ? 'Loading…' : 'No POS orders match the current filters.'} />
+          emptyMessage={loading ? T("Loading…") : T("No POS orders match the current filters.")} />
       </div>
     </div>
   );
@@ -190,7 +191,7 @@ export default function POSActivity() {
 function tenderSegs(tenders) {
   const colors = { card: '#8e2715', cash: '#2d7a3a', split: '#c4722a', unknown: '#a89a88' };
   return (tenders || []).map((x) => ({
-    label: x.method ? x.method[0].toUpperCase() + x.method.slice(1) : 'Other',
+    label: x.method ? T(x.method[0].toUpperCase() + x.method.slice(1)) : T("Other"),
     cents: x.cents, color: colors[x.method] || '#8a6d1b',
   }));
 }
@@ -223,7 +224,7 @@ function SplitBar({ title, segs }) {
       <div className="pos-split-head"><span>{title}</span><span>{fmtUsd(total)}</span></div>
       <div className="pos-splitbar">
         {total === 0
-          ? <div className="pos-splitseg" style={{ flex: 1, color: 'var(--text-secondary)', justifyContent: 'center' }}>no data</div>
+          ? <div className="pos-splitseg" style={{ flex: 1, color: 'var(--text-secondary)', justifyContent: 'center' }}>{T("no data")}</div>
           : segs.filter((s) => s.cents > 0).map((s) => (
             <div key={s.label} className="pos-splitseg" style={{ flex: s.cents, background: s.color }} title={`${s.label} ${fmtUsd(s.cents)}`}>
               {pct(s.cents, total) >= 8 ? `${pct(s.cents, total)}%` : ''}
@@ -243,7 +244,7 @@ function SplitBar({ title, segs }) {
 const PW = 900, PH = 230, PP = { l: 14, r: 44, t: 18, b: 24 };
 function PaceCurve({ pace, currentHour }) {
   const [hover, setHover] = useState(null);
-  if (!pace) return <div className="pos-chart-wrap"><div className="pos-chart-empty">Loading…</div></div>;
+  if (!pace) return <div className="pos-chart-wrap"><div className="pos-chart-empty">{T("Loading…")}</div></div>;
   const td = pace.today.map((p) => p.cents);
   const yd = pace.yesterday.map((p) => p.cents);
 
@@ -254,7 +255,7 @@ function PaceCurve({ pace, currentHour }) {
     if (a > 0 || b > 0) active.push(h);
   }
   const yMax = Math.max(...td, ...yd, 0);
-  if (yMax === 0) return <div className="pos-chart-wrap"><div className="pos-chart-empty">No POS revenue today or yesterday.</div></div>;
+  if (yMax === 0) return <div className="pos-chart-wrap"><div className="pos-chart-empty">{T("No POS revenue today or yesterday.")}</div></div>;
 
   let lo = active.length ? Math.max(0, Math.min(...active) - 1) : 8;
   let hi = active.length ? Math.min(23, Math.max(Math.max(...active), currentHour) + 1) : 18;
@@ -282,7 +283,7 @@ function PaceCurve({ pace, currentHour }) {
 
   return (
     <div className="pos-chart-wrap">
-      <svg className="pos-chart" viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label="Cumulative revenue, today vs yesterday">
+      <svg className="pos-chart" viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label={T("Cumulative revenue, today vs yesterday")}>
         <defs>
           <linearGradient id="paceFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#c4722a" stopOpacity="0.34" />
@@ -324,9 +325,9 @@ function PaceCurve({ pace, currentHour }) {
       </svg>
       {hover && (
         <div className="pos-tip" style={{ left: `${(hover.x / PW) * 100}%`, top: `${(sy(Math.max(hover.today, hover.yest)) / PH) * 100}%` }}>
-          <div>by {fmtHour((hover.h + 1) % 24)}</div>
-          {!hover.future && <div className="tip-amt">{fmtUsd(hover.today)} <span style={{ fontWeight: 400 }}>today</span></div>}
-          <div className="tip-muted">{fmtUsd(hover.yest)} yesterday</div>
+          <div>{T("by")} {fmtHour((hover.h + 1) % 24)}</div>
+          {!hover.future && <div className="tip-amt">{fmtUsd(hover.today)} <span style={{ fontWeight: 400 }}>{T("today")}</span></div>}
+          <div className="tip-muted">{fmtUsd(hover.yest)} {T("yesterday")}</div>
         </div>
       )}
     </div>
@@ -337,10 +338,10 @@ function PaceCurve({ pace, currentHour }) {
 const WW = 900, WH = 200, WP = { l: 14, r: 40, t: 14, b: 22 };
 function WeekBars({ week }) {
   const [hover, setHover] = useState(null);
-  if (!week) return <div className="pos-chart-wrap"><div className="pos-chart-empty">Loading…</div></div>;
+  if (!week) return <div className="pos-chart-wrap"><div className="pos-chart-empty">{T("Loading…")}</div></div>;
   const thisW = week.this || [], lastW = week.last || [];
   const yMax = Math.max(...thisW.map((d) => d.net_cents), ...lastW.map((d) => d.net_cents), 0);
-  if (yMax === 0) return <div className="pos-chart-wrap"><div className="pos-chart-empty">No revenue this week or last.</div></div>;
+  if (yMax === 0) return <div className="pos-chart-wrap"><div className="pos-chart-empty">{T("No revenue this week or last.")}</div></div>;
 
   const plotW = WW - WP.l - WP.r, plotH = WH - WP.t - WP.b;
   const slot = plotW / 7;
@@ -350,7 +351,7 @@ function WeekBars({ week }) {
 
   return (
     <div className="pos-chart-wrap">
-      <svg className="pos-chart hoverable" viewBox={`0 0 ${WW} ${WH}`} role="img" aria-label="Daily revenue this week vs last">
+      <svg className="pos-chart hoverable" viewBox={`0 0 ${WW} ${WH}`} role="img" aria-label={T("Daily revenue this week vs last")}>
         {grid.map((g) => {
           const y = WP.t + plotH - g * plotH;
           return (
@@ -373,7 +374,7 @@ function WeekBars({ week }) {
               {!cur.is_future && (
                 <rect x={cx + 2} y={yb(cur.net_cents)} width={bw} height={Math.max(cur.net_cents > 0 ? 2 : 0, WP.t + plotH - yb(cur.net_cents))}
                   rx="2" className={`pos-bar${cur.is_today ? ' is-active' : ''}`} fill={cur.is_today ? '#8e2715' : '#c4722a'}
-                  onMouseEnter={() => setHover({ d, which: cur.is_today ? 'today' : 'this week', cents: cur.net_cents, x: cx, y: yb(cur.net_cents) })}
+                  onMouseEnter={() => setHover({ d, which: cur.is_today ? 'today' : T("this week"), cents: cur.net_cents, x: cx, y: yb(cur.net_cents) })}
                   onMouseLeave={() => setHover(null)} />
               )}
               <text x={cx} y={WH - 6} className="pos-axis" textAnchor="middle" fontWeight={cur.is_today ? 700 : 400}>{d}</text>

@@ -29,6 +29,17 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-VariableFont_wght.woff2')
+       format('woff2-variations'),
+       url('/fonts/Vazirmatn-VariableFont_wght.woff2')
+       format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ── Reset & Variables ─────────────────────────── */
 
 *, *::before, *::after {
@@ -65,8 +76,8 @@
   --purple: #534AB7;
   --purple-bg: #EEEDFE;
 
-  --sans: 'Instrument Sans', 'Helvetica Neue', sans-serif;
-  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --sans: 'Vazirmatn', 'Instrument Sans', 'Tahoma', 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', 'Vazirmatn', 'Fira Code', monospace;
 
   --radius: 6px;
   --radius-lg: 8px;
@@ -126,7 +137,7 @@ a {
 .topbar-breadcrumb {
   font-size: 15px;
   color: #ffffff;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .topbar-breadcrumb span {
@@ -151,7 +162,7 @@ a {
 .topbar-wh-dropdown {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   min-width: 220px;
   background: #352f2a;
   border: 1px solid rgba(255,255,255,0.1);
@@ -176,7 +187,7 @@ a {
 
 .topbar-wh-option.active {
   background: rgba(183,115,51,0.15);
-  border-left: 3px solid #b87333;
+  border-inline-start: 3px solid #b87333;
 }
 
 .topbar-wh-code {
@@ -195,7 +206,7 @@ a {
 .topbar-search {
   flex: 1;
   max-width: 320px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .topbar-search input {
@@ -237,7 +248,7 @@ a {
 .topbar-dropdown {
   position: absolute;
   top: 40px;
-  right: 0;
+  inset-inline-end: 0;
   background: #352f2a;
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 8px;
@@ -262,7 +273,7 @@ a {
   padding: 10px 14px;
   background: none;
   border: none;
-  text-align: left;
+  text-align: start;
   font-size: 13px;
   color: rgba(255,255,255,0.7);
   cursor: pointer;
@@ -307,7 +318,7 @@ a {
   font-size: 14px;
   font-weight: 600;
   color: #ffffff;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
 }
@@ -318,7 +329,7 @@ a {
 }
 
 .sidebar-link.active {
-  border-left-color: #b87333;
+  border-inline-start-color: #b87333;
   background: rgba(183,115,51,0.15);
   color: #fdf4e3;
   font-weight: 500;
@@ -483,7 +494,7 @@ a {
   font-size: inherit;
   color: var(--accent);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .related-number:hover {
@@ -525,7 +536,7 @@ a {
   font-weight: 600;
   color: var(--text-tertiary);
   letter-spacing: 0.4px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .related-voided-tag {
@@ -533,7 +544,7 @@ a {
   font-weight: 700;
   color: var(--text-tertiary);
   letter-spacing: 0.4px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 /* ── Buttons ──────────────────────────────────── */
@@ -604,7 +615,7 @@ a {
 
 .data-table th {
   padding: 8px 12px;
-  text-align: left;
+  text-align: start;
   font-weight: 600;
   font-size: 12px;
   color: var(--text-secondary);
@@ -1135,7 +1146,7 @@ a {
 }
 
 .lines-table th {
-  text-align: left;
+  text-align: start;
   padding: 8px 12px;
   font-weight: 600;
   font-size: 12px;

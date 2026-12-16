@@ -1,3 +1,4 @@
+import { T, TF, TStatus } from '../i18n.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -141,7 +142,7 @@ export default function PickingTicketPrintAll() {
       }
       if (cancelled) return;
       if (out.length === 0) {
-        setError('No tickets could be loaded.');
+        setError(T("No tickets could be loaded."));
         setLoading(false);
         return;
       }
@@ -194,23 +195,23 @@ export default function PickingTicketPrintAll() {
   // tell the queue tabs apart.
   useEffect(() => {
     if (loading) {
-      document.title = 'Loading picking tickets…';
+      document.title = T('Loading picking tickets…');
     } else if (error) {
-      document.title = 'Picking tickets - error';
+      document.title = T('Picking tickets - error');
     } else {
-      document.title = `Picking tickets (${tickets.length}) - ${status}`;
+      document.title = TF("Picking tickets ({}) - {}", tickets.length, TStatus(status));
     }
   }, [loading, error, tickets.length, status]);
 
   if (loading) {
-    return <div className="pt-root"><div className="pt-page">Loading tickets…</div></div>;
+    return <div className="pt-root"><div className="pt-page">{T("Loading tickets…")}</div></div>;
   }
 
   if (error) {
     return (
       <div className="pt-root">
         <div className="pt-page">
-          <h2>Could not render tickets</h2>
+          <h2>{T("Could not render tickets")}</h2>
           <p>{error}</p>
         </div>
       </div>
@@ -221,8 +222,8 @@ export default function PickingTicketPrintAll() {
     return (
       <div className="pt-root">
         <div className="pt-page">
-          <h2>No tickets to print</h2>
-          <p>No sales orders matched status {status}.</p>
+          <h2>{T("No tickets to print")}</h2>
+          <p>{T("No sales orders matched status")} {TStatus(status)}.</p>
         </div>
       </div>
     );
@@ -233,14 +234,13 @@ export default function PickingTicketPrintAll() {
       {markPrintedFailed && (
         <div className="pt-toast pt-no-print" role="alert">
           <span>
-            Some tickets may not have been marked as printed. Refresh
-            the list to verify, or retry.
+            {T("Some tickets may not have been marked as printed. Refresh the list to verify, or retry.")}
           </span>
           <button type="button" onClick={retryMarkPrinted} disabled={retryingMark}>
-            {retryingMark ? 'Retrying…' : 'Retry'}
+            {retryingMark ? T("Retrying…") : T("Retry")}
           </button>
           <button type="button" onClick={() => setMarkPrintedFailed(false)}>
-            Dismiss
+            {T("Dismiss")}
           </button>
         </div>
       )}

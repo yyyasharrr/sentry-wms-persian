@@ -32,6 +32,7 @@ vi.mock('../warehouse.jsx', () => ({
 }));
 
 import InboundActivity from '../pages/InboundActivity.jsx';
+import { en } from './enText.js';
 
 
 function jsonResponse(body, ok = true) {
@@ -119,8 +120,8 @@ describe('InboundActivity', () => {
     });
     // Renders rows from the wired response.
     await waitFor(() => {
-      expect(within(container).getByText('SO-1')).toBeInTheDocument();
-      expect(within(container).getByText('SKU-1')).toBeInTheDocument();
+      expect(within(container).getByText(en('SO-1'))).toBeInTheDocument();
+      expect(within(container).getByText(en('SKU-1'))).toBeInTheDocument();
     });
   });
 
@@ -129,20 +130,20 @@ describe('InboundActivity', () => {
       <MemoryRouter><InboundActivity /></MemoryRouter>
     );
     await waitFor(() =>
-      expect(within(container).getByText('SO-1')).toBeInTheDocument()
+      expect(within(container).getByText(en('SO-1'))).toBeInTheDocument()
     );
     apiGetMock.mockClear();
     wireDefaults();
 
     // Set a source_system filter + resource select.
     fireEvent.change(
-      within(container).getByPlaceholderText(/exact match/i),
+      within(container).getByPlaceholderText(en(/exact match/i)),
       { target: { value: 'fabric' } },
     );
     const resourceSelect = within(container).getAllByRole('combobox')[0];
     fireEvent.change(resourceSelect, { target: { value: 'sales_orders' } });
 
-    fireEvent.click(within(container).getByRole('button', { name: /apply/i }));
+    fireEvent.click(within(container).getByRole('button', { name: en(/apply/i) }));
     await waitFor(() => {
       const calls = apiGetMock.mock.calls;
       const hit = calls.find(
@@ -159,9 +160,9 @@ describe('InboundActivity', () => {
       <MemoryRouter><InboundActivity /></MemoryRouter>
     );
     await waitFor(() =>
-      expect(within(container).getByText('SO-1')).toBeInTheDocument()
+      expect(within(container).getByText(en('SO-1'))).toBeInTheDocument()
     );
-    const viewButtons = within(container).getAllByRole('button', { name: /view/i });
+    const viewButtons = within(container).getAllByRole('button', { name: en(/view/i) });
     fireEvent.click(viewButtons[0]);
 
     await waitFor(() => {
@@ -172,8 +173,8 @@ describe('InboundActivity', () => {
     // Modal renders payload pre blocks. baseElement covers the
     // portal-rendered modal which lives outside `container`.
     await waitFor(() => {
-      expect(within(baseElement).getByText(/source payload/i)).toBeInTheDocument();
-      expect(within(baseElement).getByText(/canonical payload/i)).toBeInTheDocument();
+      expect(within(baseElement).getByText(en(/source payload/i))).toBeInTheDocument();
+      expect(within(baseElement).getByText(en(/canonical payload/i))).toBeInTheDocument();
     });
   });
 });

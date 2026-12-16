@@ -34,6 +34,7 @@ vi.mock('../auth.jsx', () => ({
 }));
 
 import RMA from '../pages/RMA.jsx';
+import { en } from './enText.js';
 
 function jsonResponse(body, ok = true) {
   return Promise.resolve({
@@ -100,7 +101,7 @@ describe('RMA admin page', () => {
     const { getByText } = render(
       <MemoryRouter><RMA /></MemoryRouter>,
     );
-    await waitFor(() => expect(getByText('POS-5-RMA')).toBeInTheDocument());
+    await waitFor(() => expect(getByText(en('POS-5-RMA'))).toBeInTheDocument());
     // The list query scopes to return SOs.
     expect(
       apiGetMock.mock.calls.some(
@@ -113,9 +114,9 @@ describe('RMA admin page', () => {
     const { getByText, getByTestId } = render(
       <MemoryRouter><RMA /></MemoryRouter>,
     );
-    await waitFor(() => expect(getByText('POS-5-RMA')).toBeInTheDocument());
+    await waitFor(() => expect(getByText(en('POS-5-RMA'))).toBeInTheDocument());
 
-    fireEvent.click(getByText('POS-5-RMA'));
+    fireEvent.click(getByText(en('POS-5-RMA')));
 
     // Detail loads the line + the disposition pickers.
     await waitFor(() => expect(getByTestId('rma-qty-ROD-100')).toBeInTheDocument());
@@ -145,8 +146,8 @@ describe('RMA admin page', () => {
     const { getByText, getByTestId } = render(
       <MemoryRouter><RMA /></MemoryRouter>,
     );
-    await waitFor(() => expect(getByText('POS-5-RMA')).toBeInTheDocument());
-    fireEvent.click(getByText('POS-5-RMA'));
+    await waitFor(() => expect(getByText(en('POS-5-RMA'))).toBeInTheDocument());
+    fireEvent.click(getByText(en('POS-5-RMA')));
     await waitFor(() => expect(getByTestId('rma-disposition-bin')).toBeInTheDocument());
 
     // Typing a code searches /admin/bins scoped to the current warehouse.
@@ -168,8 +169,8 @@ describe('RMA admin page', () => {
     const { getByText, getByTestId } = render(
       <MemoryRouter><RMA /></MemoryRouter>,
     );
-    await waitFor(() => expect(getByText('POS-5-RMA')).toBeInTheDocument());
-    fireEvent.click(getByText('POS-5-RMA'));
+    await waitFor(() => expect(getByText(en('POS-5-RMA'))).toBeInTheDocument());
+    fireEvent.click(getByText(en('POS-5-RMA')));
     await waitFor(() => expect(getByTestId('rma-memo')).toBeInTheDocument());
 
     fireEvent.change(getByTestId('rma-memo'), { target: { value: 'customer kept the reel' } });

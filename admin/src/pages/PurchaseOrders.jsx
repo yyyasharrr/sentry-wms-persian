@@ -1,3 +1,5 @@
+import { formatDate } from '../utils/date.js';
+import { T, TF, TStatus } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -258,11 +260,11 @@ export default function PurchaseOrders() {
     const sku = newLineSku.trim();
     const qty = parseInt(newLineQty, 10);
     if (!sku) {
-      setNewLineError('Enter a SKU');
+      setNewLineError(T("Enter a SKU"));
       return;
     }
     if (isNaN(qty) || qty <= 0) {
-      setNewLineError('Enter a positive quantity');
+      setNewLineError(T("Enter a positive quantity"));
       return;
     }
     setAddingLine(true);
@@ -277,7 +279,7 @@ export default function PurchaseOrders() {
         item = await resolveSku(sku);
       }
       if (!item) {
-        setNewLineError(`Unknown SKU: ${sku}`);
+        setNewLineError(TF("Unknown SKU: {}", sku));
         return;
       }
       const res = await api.post(
@@ -341,29 +343,29 @@ export default function PurchaseOrders() {
   }
 
   const columns = [
-    { key: 'po_number', label: 'PO Number', mono: true },
-    { key: 'vendor_name', label: 'Vendor' },
-    { key: 'expected_date', label: 'Expected Date', mono: true, render: (r) => r.expected_date ? new Date(r.expected_date).toLocaleDateString() : '-' },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
-    { key: 'created_at', label: 'Created', render: (r) => r.created_at ? new Date(r.created_at).toLocaleDateString() : '-' },
+    { key: 'po_number', label: T("PO Number"), mono: true },
+    { key: 'vendor_name', label: T("Vendor") },
+    { key: 'expected_date', label: T("Expected Date"), mono: true, render: (r) => r.expected_date ? formatDate(r.expected_date) : '-' },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
+    { key: 'created_at', label: T("Created"), render: (r) => r.created_at ? formatDate(r.created_at) : '-' },
     { key: 'actions', label: '', render: (r) => (
-      <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label="Edit" title="Edit">&#9998;</button>
+      <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label={T("Edit")} title={T("Edit")}>&#9998;</button>
     )},
   ];
 
   return (
     <div>
-      <PageHeader title="Purchase Orders" />
+      <PageHeader title={T("Purchase Orders")} />
 
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Status:</label>
+        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("Status:")}</label>
         <select className="form-select" value={statusFilter} onChange={handleStatusChange} style={{ width: 160 }}>
-          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s === 'All' ? T('All') : TStatus(s)}</option>)}
         </select>
         <input
           className="form-input"
           style={{ maxWidth: 320 }}
-          placeholder="Search by PO number or vendor"
+          placeholder={T("Search by PO number or vendor")}
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
         />
@@ -376,7 +378,7 @@ export default function PurchaseOrders() {
             checked={showArchived}
             onChange={(e) => { setShowArchived(e.target.checked); setPage(1); }}
           />
-          Show Archived
+          {T("Show Archived")}
         </label>
       </div>
 
@@ -387,33 +389,33 @@ export default function PurchaseOrders() {
         pagination={pagination}
         onPageChange={handlePageChange}
         onRowClick={viewPO}
-        emptyMessage="No purchase orders found"
+        emptyMessage={T("No purchase orders found")}
       />
 
       {selectedPO && (
         <Modal
-          title={`PO ${selectedPO.po_number}`}
+          title={TF("PO {}", selectedPO.po_number)}
           onClose={() => { setSelectedPO(null); setPOLines([]); }}
           footer={
             <>
-              <button className="btn" onClick={exportPOCsv} disabled={poLines.length === 0}>Export CSV</button>
-              <button className="btn" onClick={() => { setSelectedPO(null); setPOLines([]); }}>Close</button>
+              <button className="btn" onClick={exportPOCsv} disabled={poLines.length === 0}>{T("Export CSV")}</button>
+              <button className="btn" onClick={() => { setSelectedPO(null); setPOLines([]); }}>{T("Close")}</button>
             </>
           }
           size="wide"
         >
           <section className="section">
-            <div className="section-title">PO Summary</div>
+            <div className="section-title">{T("PO Summary")}</div>
             <div className="detail-grid detail-grid-2col" style={{ marginBottom: 0 }}>
-              <span className="detail-label">Vendor</span><span>{selectedPO.vendor_name || '-'}</span>
-              <span className="detail-label">Status</span><span><StatusTag status={selectedPO.status} /></span>
-              <span className="detail-label">Expected Date</span><span className="mono">{selectedPO.expected_date ? new Date(selectedPO.expected_date).toLocaleDateString() : '-'}</span>
-              <span className="detail-label">Notes</span><span>{selectedPO.notes || '-'}</span>
+              <span className="detail-label">{T("Vendor")}</span><span>{selectedPO.vendor_name || '-'}</span>
+              <span className="detail-label">{T("Status")}</span><span><StatusTag status={selectedPO.status} /></span>
+              <span className="detail-label">{T("Expected Date")}</span><span className="mono">{selectedPO.expected_date ? formatDate(selectedPO.expected_date) : '-'}</span>
+              <span className="detail-label">{T("Notes")}</span><span>{selectedPO.notes || '-'}</span>
             </div>
           </section>
 
           <section className="section" style={{ marginBottom: 0 }}>
-            <div className="section-title">Line Items</div>
+            <div className="section-title">{T("Line Items")}</div>
             {poLines.length > 0 ? (
               <table className="lines-table">
                 <thead>
@@ -421,10 +423,10 @@ export default function PurchaseOrders() {
                     <th>SKU</th>
                     <th>UPC</th>
                     <th>MPN</th>
-                    <th>Item Name</th>
-                    <th style={{ textAlign: 'right' }}>Ordered</th>
-                    <th style={{ textAlign: 'right' }}>Received</th>
-                    <th style={{ textAlign: 'right' }}>Remaining</th>
+                    <th>{T("Item Name")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Ordered")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Received")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Remaining")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -436,16 +438,16 @@ export default function PurchaseOrders() {
                         <td className="mono">{l.upc || '-'}</td>
                         <td className="mono">{l.mpn || '-'}</td>
                         <td style={{ color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                        <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_ordered}</td>
-                        <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_received}</td>
-                        <td className="mono" style={{ textAlign: 'right', color: remaining > 0 ? 'var(--copper)' : 'var(--text-secondary)', fontWeight: remaining > 0 ? 600 : 400 }}>{remaining}</td>
+                        <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_ordered}</td>
+                        <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_received}</td>
+                        <td className="mono" style={{ textAlign: 'end', color: remaining > 0 ? 'var(--copper)' : 'var(--text-secondary)', fontWeight: remaining > 0 ? 600 : 400 }}>{remaining}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             ) : (
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No line items</p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("No line items")}</p>
             )}
           </section>
         </Modal>
@@ -453,12 +455,12 @@ export default function PurchaseOrders() {
 
       {editing && (
         <Modal
-          title={`Edit PO ${editing.po_number}`}
+          title={TF("Edit PO {}", editing.po_number)}
           onClose={closeEdit}
           footer={
             <>
-              <button className="btn" onClick={closeEdit}>Cancel</button>
-              <button className="btn btn-primary" onClick={saveEdit}>Save</button>
+              <button className="btn" onClick={closeEdit}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={saveEdit}>{T("Save")}</button>
             </>
           }
           size="wide"
@@ -482,10 +484,10 @@ export default function PurchaseOrders() {
           )}
 
           <section className="section">
-            <div className="section-title">Header</div>
+            <div className="section-title">{T("Header")}</div>
             <div className="form-row">
               <div className="form-group">
-                <label>PO Number</label>
+                <label>{T("PO Number")}</label>
                 <input
                   className="form-input"
                   value={editForm.po_number}
@@ -494,7 +496,7 @@ export default function PurchaseOrders() {
                 />
               </div>
               <div className="form-group">
-                <label>Vendor</label>
+                <label>{T("Vendor")}</label>
                 <input
                   className="form-input"
                   value={editForm.vendor_name}
@@ -505,7 +507,7 @@ export default function PurchaseOrders() {
             </div>
             <div className="form-row">
               <div className="form-group">
-                <label>Expected Date</label>
+                <label>{T("Expected Date")}</label>
                 <input
                   className="form-input"
                   type="date"
@@ -515,7 +517,7 @@ export default function PurchaseOrders() {
                 />
               </div>
               <div className="form-group">
-                <label>Status</label>
+                <label>{T("Status")}</label>
                 <select
                   className="form-select"
                   value={editForm.status}
@@ -528,7 +530,7 @@ export default function PurchaseOrders() {
               </div>
             </div>
             <div className="form-group">
-              <label>Notes</label>
+              <label>{T("Notes")}</label>
               <textarea
                 className="form-input"
                 rows={2}
@@ -539,23 +541,22 @@ export default function PurchaseOrders() {
             </div>
             {EDIT_LOCKED_STATUSES.has(editing.status) && (
               <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                Header + line edits are locked while the PO is {editing.status}.
-                Move the status off {editing.status} via the dropdown to resume editing.
+                {T("Header + line edits are locked while the PO is")} {TStatus(editing.status)}{T(". Move the status off")} {TStatus(editing.status)} {T("via the dropdown to resume editing.")}
               </p>
             )}
           </section>
 
           <section className="section">
-            <div className="section-title">Line Items</div>
+            <div className="section-title">{T("Line Items")}</div>
             {editLines.length > 0 ? (
               <table className="lines-table">
                 <thead>
                   <tr>
                     <th>SKU</th>
-                    <th>Item Name</th>
-                    <th style={{ textAlign: 'right' }}>Ordered</th>
-                    <th style={{ textAlign: 'right' }}>Received</th>
-                    <th style={{ textAlign: 'right' }}>Variance</th>
+                    <th>{T("Item Name")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Ordered")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Received")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Variance")}</th>
                     <th style={{ width: 40 }}></th>
                   </tr>
                 </thead>
@@ -568,31 +569,31 @@ export default function PurchaseOrders() {
                       <tr key={l.po_line_id}>
                         <td className="mono">{l.sku}</td>
                         <td style={{ color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                        <td style={{ textAlign: 'right' }}>
+                        <td style={{ textAlign: 'end' }}>
                           <LineQtyInput
                             line={l}
                             disabled={lineLocked}
                             onCommit={updateLineQty}
                           />
                           {lineErrors[l.po_line_id] && (
-                            <div className="form-error" style={{ fontSize: 11, marginTop: 4, textAlign: 'right' }}>
+                            <div className="form-error" style={{ fontSize: 11, marginTop: 4, textAlign: 'end' }}>
                               {lineErrors[l.po_line_id]}
                             </div>
                           )}
                         </td>
-                        <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_received || 0}</td>
-                        <td className="mono" style={{ textAlign: 'right', color: variance > 0 ? 'var(--copper)' : 'var(--text-secondary)', fontWeight: variance > 0 ? 600 : 400 }}>
+                        <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_received || 0}</td>
+                        <td className="mono" style={{ textAlign: 'end', color: variance > 0 ? 'var(--copper)' : 'var(--text-secondary)', fontWeight: variance > 0 ? 600 : 400 }}>
                           {variance}
                         </td>
-                        <td style={{ textAlign: 'right' }}>
+                        <td style={{ textAlign: 'end' }}>
                           <button
                             className="btn btn-sm btn-danger"
                             onClick={() => removeLine(l)}
                             disabled={!removable}
                             title={!removable
-                              ? (lineLocked ? 'Locked while PO is ' + editing.status : 'Line has received units; reverse receipts first')
-                              : 'Remove line'}
-                            aria-label="Remove line"
+                              ? (lineLocked ? 'Locked while PO is ' + editing.status : T("Line has received units; reverse receipts first"))
+                              : T("Remove line")}
+                            aria-label={T("Remove line")}
                           >&#10005;</button>
                         </td>
                       </tr>
@@ -601,7 +602,7 @@ export default function PurchaseOrders() {
                 </tbody>
               </table>
             ) : (
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No line items yet.</p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("No line items yet.")}</p>
             )}
 
             {!EDIT_LOCKED_STATUSES.has(editing.status) && (
@@ -615,7 +616,7 @@ export default function PurchaseOrders() {
                     <label style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>SKU</label>
                     <input
                       className="form-input mono"
-                      placeholder="Type SKU to search"
+                      placeholder={T("Type SKU to search")}
                       list="po-edit-sku-suggestions"
                       value={newLineSku}
                       onChange={(e) => setNewLineSku(e.target.value)}
@@ -628,7 +629,7 @@ export default function PurchaseOrders() {
                     </datalist>
                   </div>
                   <div style={{ flex: '0 0 120px' }}>
-                    <label style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>Quantity</label>
+                    <label style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>{T("Quantity")}</label>
                     <input
                       className="form-input"
                       type="number"
@@ -646,7 +647,7 @@ export default function PurchaseOrders() {
                     disabled={addingLine}
                     style={{ marginTop: 16 }}
                   >
-                    {addingLine ? 'Adding...' : 'Add Line'}
+                    {addingLine ? T("Adding...") : T("Add Line")}
                   </button>
                 </div>
                 {/* Live resolution preview / error sit immediately under
@@ -658,12 +659,12 @@ export default function PurchaseOrders() {
                 )}
                 {!newLineError && resolvedItem && (
                   <div style={{ marginTop: 8, fontSize: 12, color: 'var(--success)' }}>
-                    Found: <strong>{resolvedItem.sku}</strong> - {resolvedItem.item_name}
+                    {T("Found:")} <strong>{resolvedItem.sku}</strong> - {resolvedItem.item_name}
                   </div>
                 )}
                 {!newLineError && !resolvedItem && newLineSku.trim().length >= 2 && skuSuggestions.length === 0 && (
                   <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
-                    No matches for "{newLineSku.trim()}". Click Add Line to retry the lookup.
+                    {T("No matches for \"")}{newLineSku.trim()}{T("\". Click Add Line to retry the lookup.")}
                   </div>
                 )}
               </div>
@@ -701,7 +702,7 @@ function LineQtyInput({ line, disabled, onCommit }) {
       type="number"
       min={1}
       className="form-input mono"
-      style={{ width: 88, textAlign: 'right', padding: '4px 8px' }}
+      style={{ width: 88, textAlign: 'end', padding: '4px 8px' }}
       value={val}
       disabled={disabled || saving}
       onChange={(e) => setVal(e.target.value)}

@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TStatus, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -14,24 +16,24 @@ import Modal from '../components/Modal.jsx';
 // actually needed.
 
 const RESOURCE_OPTIONS = [
-  { value: '', label: 'All resources' },
-  { value: 'sales_orders', label: 'sales_orders' },
-  { value: 'items', label: 'items' },
-  { value: 'customers', label: 'customers' },
-  { value: 'vendors', label: 'vendors' },
-  { value: 'purchase_orders', label: 'purchase_orders' },
+  { value: '', label: T("All resources") },
+  { value: 'sales_orders', label: T('sales orders') },
+  { value: 'items', label: T('items') },
+  { value: 'customers', label: T('customers') },
+  { value: 'vendors', label: T('vendors') },
+  { value: 'purchase_orders', label: T('purchase orders') },
 ];
 
 const STATUS_OPTIONS = [
-  { value: '', label: 'All statuses' },
-  { value: 'applied', label: 'applied' },
-  { value: 'superseded', label: 'superseded' },
+  { value: '', label: T("All statuses") },
+  { value: 'applied', label: T('applied') },
+  { value: 'superseded', label: T('superseded') },
 ];
 
 function fmtTimestamp(iso) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   } catch {
     return iso;
   }
@@ -65,7 +67,7 @@ export default function InboundActivity() {
       setRows(data.rows || []);
     } else {
       const body = await res?.json();
-      setError(body?.error || 'Failed to load inbound activity');
+      setError(TMsg(body?.error) || 'Failed to load inbound activity');
     }
     setLoading(false);
   }
@@ -89,7 +91,7 @@ export default function InboundActivity() {
   const columns = [
     {
       key: 'received_at',
-      label: 'Received',
+      label: T("Received"),
       render: (r) => (
         <span className="mono" style={{ fontSize: 12 }}>
           {fmtTimestamp(r.received_at)}
@@ -98,22 +100,22 @@ export default function InboundActivity() {
     },
     {
       key: 'resource',
-      label: 'Resource',
+      label: T("Resource"),
       render: (r) => <span className="mono" style={{ fontSize: 12 }}>{r.resource}</span>,
     },
     {
       key: 'source_system',
-      label: 'Source system',
+      label: T("Source system"),
       render: (r) => <span className="mono" style={{ fontSize: 12 }}>{r.source_system}</span>,
     },
     {
       key: 'external_id',
-      label: 'External ID',
+      label: T("External ID"),
       render: (r) => <span className="mono" style={{ fontSize: 12 }}>{r.external_id}</span>,
     },
     {
       key: 'external_version',
-      label: 'Version',
+      label: T("Version"),
       render: (r) => (
         <span className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           {r.external_version}
@@ -122,14 +124,14 @@ export default function InboundActivity() {
     },
     {
       key: 'status',
-      label: 'Status',
+      label: T("Status"),
       render: (r) => (
         <span style={{
           fontSize: 11,
           fontWeight: 600,
           color: r.status === 'applied' ? 'var(--text-secondary)' : 'var(--danger)',
         }}>
-          {r.status}
+          {TStatus(r.status)}
         </span>
       ),
     },
@@ -141,7 +143,7 @@ export default function InboundActivity() {
           className="btn btn-sm"
           onClick={(e) => { e.stopPropagation(); openDetail(r); }}
         >
-          View
+          {T("View")}
         </button>
       ),
     },
@@ -149,13 +151,13 @@ export default function InboundActivity() {
 
   return (
     <div>
-      <PageHeader title="Inbound activity">
+      <PageHeader title={T("Inbound activity")}>
         <button className="btn" onClick={load} disabled={loading}>
-          {loading ? 'Loading…' : 'Refresh'}
+          {loading ? T("Loading…") : T("Refresh")}
         </button>
       </PageHeader>
 
-      {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
+      {error && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(error)}</div>}
 
       {/* Filter row -- inline so the common case (one source_system,
           one resource) stays a single click + select. */}
@@ -170,18 +172,18 @@ export default function InboundActivity() {
       }}>
         <div style={{ flex: 1 }}>
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-            Source system
+            {T("Source system")}
           </label>
           <input
             className="form-input"
             value={filters.source_system}
             onChange={(e) => setFilters({ ...filters, source_system: e.target.value })}
-            placeholder="exact match (e.g. fabric)"
+            placeholder={T("exact match (e.g. fabric)")}
           />
         </div>
         <div>
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-            Resource
+            {T("Resource")}
           </label>
           <select
             className="form-input"
@@ -195,7 +197,7 @@ export default function InboundActivity() {
         </div>
         <div>
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-            Status
+            {T("Status")}
           </label>
           <select
             className="form-input"
@@ -207,46 +209,46 @@ export default function InboundActivity() {
             ))}
           </select>
         </div>
-        <button className="btn btn-primary" onClick={load}>Apply</button>
+        <button className="btn btn-primary" onClick={load}>{T("Apply")}</button>
       </div>
 
       <DataTable
         rowKey="inbound_id"
         columns={columns}
         data={rows}
-        emptyMessage={loading ? 'Loading…' : 'No inbound activity matches the current filters.'}
+        emptyMessage={loading ? T("Loading…") : T("No inbound activity matches the current filters.")}
       />
 
       {detail && (
         <Modal
-          title={`Inbound row: ${detail.summary.resource} #${detail.summary.inbound_id}`}
+          title={TF("Inbound row: {} #{}", detail.summary.resource, detail.summary.inbound_id)}
           onClose={() => setDetail(null)}
-          footer={<button className="btn" onClick={() => setDetail(null)}>Close</button>}
+          footer={<button className="btn" onClick={() => setDetail(null)}>{T("Close")}</button>}
         >
-          {detailLoading && <div>Loading…</div>}
+          {detailLoading && <div>{T("Loading…")}</div>}
           {detail.error && <div className="form-error">{detail.error}</div>}
           {detail.full && (
             <div>
               <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 6, marginBottom: 12, fontSize: 13 }}>
-                <div style={{ color: 'var(--text-secondary)' }}>Received at</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Received at")}</div>
                 <div className="mono">{fmtTimestamp(detail.full.received_at)}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Status</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Status")}</div>
                 <div className="mono">{detail.full.status}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Superseded at</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Superseded at")}</div>
                 <div className="mono">{fmtTimestamp(detail.full.superseded_at)}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Source system</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Source system")}</div>
                 <div className="mono">{detail.full.source_system}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>External ID</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("External ID")}</div>
                 <div className="mono">{detail.full.external_id}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>External version</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("External version")}</div>
                 <div className="mono">{detail.full.external_version}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Canonical ID</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Canonical ID")}</div>
                 <div className="mono" style={{ wordBreak: 'break-all' }}>{detail.full.canonical_id}</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Token ID</div>
+                <div style={{ color: 'var(--text-secondary)' }}>{T("Token ID")}</div>
                 <div className="mono">{detail.full.ingested_via_token_id}</div>
               </div>
-              <PayloadBlock title="Source payload" value={detail.full.source_payload} />
-              <PayloadBlock title="Canonical payload" value={detail.full.canonical_payload} />
+              <PayloadBlock title={T("Source payload")} value={detail.full.source_payload} />
+              <PayloadBlock title={T("Canonical payload")} value={detail.full.canonical_payload} />
             </div>
           )}
         </Modal>

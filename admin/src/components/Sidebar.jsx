@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
@@ -12,73 +13,73 @@ import { useWarehouse } from '../warehouse.jsx';
 // authenticated user so the badges below populate.
 const NAV = [
   {
-    label: 'Floor',
+    label: T("Floor"),
     items: [
-      { to: '/', label: 'Dashboard', pageKey: 'dashboard' },
-      { to: '/inventory', label: 'Inventory', pageKey: 'inventory' },
-      { to: '/cycle-counts', label: 'Counts', pageKey: 'cycle-counts' },
-      { to: '/count-approvals', label: 'Approvals', pageKey: 'count-approvals' },
+      { to: '/', label: T("Dashboard"), pageKey: 'dashboard' },
+      { to: '/inventory', label: T("Inventory"), pageKey: 'inventory' },
+      { to: '/cycle-counts', label: T("Counts"), pageKey: 'cycle-counts' },
+      { to: '/count-approvals', label: T("Approvals"), pageKey: 'count-approvals' },
     ],
   },
   {
-    label: 'Inbound',
+    label: T("Inbound"),
     items: [
-      { to: '/purchase-orders', label: 'Purchase Orders', pageKey: 'purchase-orders' },
-      { to: '/receiving', label: 'Receiving', pageKey: 'receiving' },
-      { to: '/putaway', label: 'Put-away', pageKey: 'putaway' },
+      { to: '/purchase-orders', label: T("Purchase Orders"), pageKey: 'purchase-orders' },
+      { to: '/receiving', label: T("Receiving"), pageKey: 'receiving' },
+      { to: '/putaway', label: T("Put-away"), pageKey: 'putaway' },
     ],
   },
   {
-    label: 'Outbound',
+    label: T("Outbound"),
     items: [
-      { to: '/sales-orders', label: 'Sales Orders', pageKey: 'sales-orders' },
-      { to: '/pos-activity', label: 'POS Activity' },
-      { to: '/fraud', label: 'Fraud', pageKey: 'fraud' },
+      { to: '/sales-orders', label: T("Sales Orders"), pageKey: 'sales-orders' },
+      { to: '/pos-activity', label: T("POS Activity") },
+      { to: '/fraud', label: T("Fraud"), pageKey: 'fraud' },
       // Partial-fulfill / backorders dashboard.
-      { to: '/backorders', label: 'Backorders', pageKey: 'backorders' },
-      { to: '/picking-tickets', label: 'Picking Tickets', pageKey: 'picking-tickets' },
+      { to: '/backorders', label: T("Backorders"), pageKey: 'backorders' },
+      { to: '/picking-tickets', label: T("Picking Tickets"), pageKey: 'picking-tickets' },
       // Returns: RMA (the <orig>-RMA goods-in SOs) + Refunds (the <orig>-REFUND
       // credit memos) under one tabbed page. Reuses the sales-orders permission
       // -- the create-rma / receive-return / refund routes all gate on it.
-      { to: '/returns', label: 'Returns', pageKey: 'sales-orders' },
+      { to: '/returns', label: T("Returns"), pageKey: 'sales-orders' },
       // Picking/Packing/Shipping are mobile-only: the admin-side
       // mirrors were retired. Supervisors use Sales Orders + Picking
       // Tickets here, and the handheld scanners drive the floor work.
-      { to: '/picking-batches', label: 'Picking Batches', pageKey: 'picking-batches' },
+      { to: '/picking-batches', label: T("Picking Batches"), pageKey: 'picking-batches' },
     ],
   },
   {
-    label: 'Warehouse',
+    label: T("Warehouse"),
     items: [
       // Day-to-day operational entries lead; the warehouse-layout
       // pages (Warehouses / Bins / Zones / Preferred Bins) collapse
       // into a single Data link with a tab strip.
-      { to: '/items', label: 'Items', pageKey: 'items' },
-      { to: '/vendors', label: 'Vendors', pageKey: 'vendors' },
-      { to: '/adjustments', label: 'Inventory Adjustments', pageKey: 'adjustments' },
-      { to: '/inter-warehouse-transfers', label: 'Inventory Transfers', pageKey: 'inter-warehouse-transfers' },
-      { to: '/transfer-orders', label: 'Transfer Orders', pageKey: 'transfer-orders' },
-      { to: '/data', label: 'Data', pageKeys: ['warehouses', 'bins', 'zones', 'preferred-bins'] },
+      { to: '/items', label: T("Items"), pageKey: 'items' },
+      { to: '/vendors', label: T("Vendors"), pageKey: 'vendors' },
+      { to: '/adjustments', label: T("Inventory Adjustments"), pageKey: 'adjustments' },
+      { to: '/inter-warehouse-transfers', label: T("Inventory Transfers"), pageKey: 'inter-warehouse-transfers' },
+      { to: '/transfer-orders', label: T("Transfer Orders"), pageKey: 'transfer-orders' },
+      { to: '/data', label: T("Data"), pageKeys: ['warehouses', 'bins', 'zones', 'preferred-bins'] },
     ],
   },
   {
-    label: 'System',
+    label: T("System"),
     items: [
-      { to: '/users', label: 'Users', pageKey: 'users' },
-      { to: '/api-tokens', label: 'API tokens', pageKey: 'api-tokens' },
-      { to: '/inbound', label: 'Inbound activity', pageKey: 'inbound' },
-      { to: '/consumer-groups', label: 'Consumer groups', pageKey: 'consumer-groups' },
-      { to: '/webhooks', label: 'Webhooks', pageKey: 'webhooks' },
-      { to: '/channels', label: 'Channels', pageKey: 'channels' },
+      { to: '/users', label: T("Users"), pageKey: 'users' },
+      { to: '/api-tokens', label: T("API tokens"), pageKey: 'api-tokens' },
+      { to: '/inbound', label: T("Inbound activity"), pageKey: 'inbound' },
+      { to: '/consumer-groups', label: T("Consumer groups"), pageKey: 'consumer-groups' },
+      { to: '/webhooks', label: T("Webhooks"), pageKey: 'webhooks' },
+      { to: '/channels', label: T("Channels"), pageKey: 'channels' },
       // v1.13.0 mig 064 notification_webhooks. Sibling to /webhooks
       // because both are outbound-delivery surfaces; this one carries
       // chat-channel destinations (Teams adaptive cards), the other
       // signed-envelope HTTP subscribers.
-      { to: '/notifications', label: 'Notifications', pageKey: 'notifications' },
-      { to: '/audit-log', label: 'Audit log', pageKey: 'audit-log' },
-      { to: '/imports', label: 'Import', pageKey: 'imports' },
-      { to: '/integrations', label: 'Integrations', pageKey: 'integrations' },
-      { to: '/settings', label: 'Settings', pageKey: 'settings' },
+      { to: '/notifications', label: T("Notifications"), pageKey: 'notifications' },
+      { to: '/audit-log', label: T("Audit log"), pageKey: 'audit-log' },
+      { to: '/imports', label: T("Import"), pageKey: 'imports' },
+      { to: '/integrations', label: T("Integrations"), pageKey: 'integrations' },
+      { to: '/settings', label: T("Settings"), pageKey: 'settings' },
     ],
   },
 ];

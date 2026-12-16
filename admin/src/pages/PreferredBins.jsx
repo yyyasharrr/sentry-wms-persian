@@ -1,3 +1,5 @@
+import { formatDate } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -51,7 +53,7 @@ export default function PreferredBins() {
     if (res?.ok) {
       setShowAdd(false);
       setMessageIsError(false);
-      setMessage('Preferred bin added');
+      setMessage(T("Preferred bin added"));
       load();
     } else {
       const data = await res?.json();
@@ -78,7 +80,7 @@ export default function PreferredBins() {
   }
 
   async function deletePB(pbId) {
-    if (!confirm('Delete this preferred bin?')) return;
+    if (!confirm(T("Delete this preferred bin?"))) return;
     const res = await api.delete(`/admin/preferred-bins/${pbId}`);
     if (res?.ok) load();
   }
@@ -106,10 +108,10 @@ export default function PreferredBins() {
 
   const columns = [
     { key: 'sku', label: 'SKU', mono: true },
-    { key: 'item_name', label: 'Item Name' },
-    { key: 'bin_code', label: 'Preferred Bin', mono: true },
-    { key: 'zone_name', label: 'Zone', render: (r) => r.zone_name || '-' },
-    { key: 'priority', label: 'Priority', render: (r) => {
+    { key: 'item_name', label: T("Item Name") },
+    { key: 'bin_code', label: T("Preferred Bin"), mono: true },
+    { key: 'zone_name', label: T("Zone"), render: (r) => r.zone_name || '-' },
+    { key: 'priority', label: T("Priority"), render: (r) => {
       if (editingId === r.preferred_bin_id) {
         return (
           <span style={{ display: 'flex', gap: 4 }}>
@@ -122,7 +124,7 @@ export default function PreferredBins() {
               style={{ width: 50, padding: '2px 6px', fontSize: 13 }}
               onKeyDown={(e) => e.key === 'Enter' && savePriority(r.preferred_bin_id)}
             />
-            <button className="btn btn-sm" onClick={() => savePriority(r.preferred_bin_id)}>OK</button>
+            <button className="btn btn-sm" onClick={() => savePriority(r.preferred_bin_id)}>{T("OK")}</button>
           </span>
         );
       }
@@ -135,65 +137,65 @@ export default function PreferredBins() {
         </span>
       );
     }},
-    { key: 'updated_at', label: 'Updated', mono: true, render: (r) => r.updated_at ? new Date(r.updated_at).toLocaleDateString() : '-' },
+    { key: 'updated_at', label: T("Updated"), mono: true, render: (r) => r.updated_at ? formatDate(r.updated_at) : '-' },
     { key: 'actions', label: '', render: (r) => (
-      <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); deletePB(r.preferred_bin_id); }}>Delete</button>
+      <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); deletePB(r.preferred_bin_id); }}>{T("Delete")}</button>
     )},
   ];
 
   return (
     <div>
-      <PageHeader title="Preferred Bins">
-        <button className="btn" onClick={exportCSV}>Export CSV</button>
-        <button className="btn btn-primary" onClick={openAdd}>Add Preferred Bin</button>
+      <PageHeader title={T("Preferred Bins")}>
+        <button className="btn" onClick={exportCSV}>{T("Export CSV")}</button>
+        <button className="btn btn-primary" onClick={openAdd}>{T("Add Preferred Bin")}</button>
       </PageHeader>
 
       {message && (
-        <div style={{ marginBottom: 12, fontSize: 13, color: messageIsError ? 'var(--danger)' : 'var(--success)' }}>{message}</div>
+        <div style={{ marginBottom: 12, fontSize: 13, color: messageIsError ? 'var(--danger)' : 'var(--success)' }}>{TMsg(message)}</div>
       )}
 
       <div className="filter-bar">
         <input
           className="form-input"
-          placeholder="Search by SKU or item name..."
+          placeholder={T("Search by SKU or item name...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      <DataTable rowKey="preferred_bin_id" columns={columns} data={rows} emptyMessage="No preferred bins configured" />
+      <DataTable rowKey="preferred_bin_id" columns={columns} data={rows} emptyMessage={T("No preferred bins configured")} />
 
       {showAdd && (
         <Modal
-          title="Add Preferred Bin"
+          title={T("Add Preferred Bin")}
           onClose={() => setShowAdd(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowAdd(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={saveAdd} disabled={!addForm.item_id || !addForm.bin_id}>Save</button>
+              <button className="btn" onClick={() => setShowAdd(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={saveAdd} disabled={!addForm.item_id || !addForm.bin_id}>{T("Save")}</button>
             </>
           }
         >
           <div className="form-group">
-            <label>Item</label>
+            <label>{T("Item")}</label>
             <select className="form-select" value={addForm.item_id} onChange={(e) => setAddForm({ ...addForm, item_id: e.target.value })}>
-              <option value="">Select item...</option>
+              <option value="">{T("Select item...")}</option>
               {items.map((it) => (
                 <option key={it.item_id} value={it.item_id}>{it.sku} - {it.item_name}</option>
               ))}
             </select>
           </div>
           <div className="form-group">
-            <label>Bin</label>
+            <label>{T("Bin")}</label>
             <select className="form-select" value={addForm.bin_id} onChange={(e) => setAddForm({ ...addForm, bin_id: e.target.value })}>
-              <option value="">Select bin...</option>
+              <option value="">{T("Select bin...")}</option>
               {bins.map((b) => (
                 <option key={b.bin_id} value={b.bin_id}>{b.bin_code} - {b.zone_name || ''}</option>
               ))}
             </select>
           </div>
           <div className="form-group">
-            <label>Priority</label>
+            <label>{T("Priority")}</label>
             <input className="form-input" type="number" min="1" value={addForm.priority} onChange={(e) => setAddForm({ ...addForm, priority: e.target.value })} style={{ width: 80 }} />
           </div>
         </Modal>

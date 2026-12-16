@@ -4,23 +4,24 @@
 
 import { describe, it, expect } from 'vitest';
 import { friendlyError } from '../utils/friendlyError.js';
+import { T } from '../i18n.js';
 
 describe('friendlyError', () => {
   it('maps known error codes to user-friendly strings', () => {
     expect(friendlyError({ error: 'validation_error' })).toBe(
-      'One or more fields have invalid values.'
+      T('One or more fields have invalid values.')
     );
     expect(friendlyError({ error: 'Invalid username or password' })).toBe(
-      'Wrong username or password.'
+      T('Wrong username or password.')
     );
     expect(friendlyError({ error: 'CSRF token missing or invalid' })).toBe(
-      'Your session is out of sync. Refresh the page and try again.'
+      T('Your session is out of sync. Refresh the page and try again.')
     );
   });
 
   it('returns fallback for unknown error codes', () => {
     expect(friendlyError({ error: 'some_internal_code' })).toBe(
-      'Something went wrong. Please try again.'
+      T('Something went wrong. Please try again.')
     );
   });
 
@@ -36,18 +37,18 @@ describe('friendlyError', () => {
   });
 
   it('uses the custom fallback when provided', () => {
-    expect(friendlyError({ error: 'mystery' }, 'Could not save item.')).toBe(
-      'Could not save item.'
+    expect(friendlyError({ error: 'mystery' }, T('Could not save item.'))).toBe(
+      T('Could not save item.')
     );
   });
 
   it('handles null/non-object payloads safely', () => {
-    expect(friendlyError(null)).toBe('Something went wrong. Please try again.');
-    expect(friendlyError(undefined)).toBe('Something went wrong. Please try again.');
-    expect(friendlyError('some string')).toBe('Something went wrong. Please try again.');
+    expect(friendlyError(null)).toBe(T('Something went wrong. Please try again.'));
+    expect(friendlyError(undefined)).toBe(T('Something went wrong. Please try again.'));
+    expect(friendlyError('some string')).toBe(T('Something went wrong. Please try again.'));
   });
 
   it('handles payload with no error field', () => {
-    expect(friendlyError({})).toBe('Something went wrong. Please try again.');
+    expect(friendlyError({})).toBe(T('Something went wrong. Please try again.'));
   });
 });

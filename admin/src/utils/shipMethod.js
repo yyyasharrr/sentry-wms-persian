@@ -1,3 +1,4 @@
+import { TF } from '../i18n.js';
 // Ship-method display reconciliation.
 //
 // `sales_orders.ship_method` records the customer's *requested* service and
@@ -65,7 +66,7 @@ export function shipMethodDisplay(so, { fallback = '-' } = {}) {
   const actual = normalizeCarrier(so && so.carrier);
   const implied = carrierFromShipMethod(method);
   if (method && actual && implied && implied !== actual) {
-    return { text: `${method} (shipped ${actual})`, diverged: true };
+    return { text: TF('{} (shipped {})', method, actual), diverged: true };
   }
   return { text: method || fallback, diverged: false };
 }

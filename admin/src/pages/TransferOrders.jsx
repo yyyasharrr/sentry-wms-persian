@@ -1,3 +1,5 @@
+import { formatDateTime, formatDate } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -151,7 +153,7 @@ export default function TransferOrders() {
       await refreshDetail();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Cancel failed');
+      setActionError(TMsg(data?.error) || 'Cancel failed');
     }
   }
 
@@ -164,7 +166,7 @@ export default function TransferOrders() {
       loadOrders();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Delete failed');
+      setActionError(TMsg(data?.error) || 'Delete failed');
     }
   }
 
@@ -174,11 +176,11 @@ export default function TransferOrders() {
     const res = await api.post(`/admin/transfer-orders/${selected.to_id}/start-picking`, {});
     if (res?.ok) {
       const data = await res.json();
-      setActionError(`Pick batch ${data.batch_number} created with ${data.tasks_created} task(s)`);
+      setActionError(TF("Pick batch {} created with {} task(s)", data.batch_number, data.tasks_created));
       await refreshDetail();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Start picking failed');
+      setActionError(TMsg(data?.error) || 'Start picking failed');
     }
   }
 
@@ -193,7 +195,7 @@ export default function TransferOrders() {
       await refreshDetail();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Short-close failed');
+      setActionError(TMsg(data?.error) || 'Short-close failed');
     }
   }
 
@@ -208,7 +210,7 @@ export default function TransferOrders() {
       await refreshDetail();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Approve failed');
+      setActionError(TMsg(data?.error) || 'Approve failed');
     }
   }
 
@@ -225,7 +227,7 @@ export default function TransferOrders() {
       await refreshDetail();
     } else {
       const data = await res?.json();
-      setActionError(data?.error || 'Reject failed');
+      setActionError(TMsg(data?.error) || 'Reject failed');
     }
   }
 
@@ -260,11 +262,11 @@ export default function TransferOrders() {
     setImportErrors([]);
     setImportMessage('');
     if (!importForm.source_warehouse_code || !importForm.destination_warehouse_code) {
-      setImportMessage('Source and destination warehouses are required.');
+      setImportMessage(T("Source and destination warehouses are required."));
       return;
     }
     if (importRows.length === 0) {
-      setImportMessage('Add at least one row before submitting.');
+      setImportMessage(T("Add at least one row before submitting."));
       return;
     }
     const res = await api.post('/admin/transfer-orders/import', {
@@ -310,27 +312,27 @@ export default function TransferOrders() {
   }, [warehouses]);
 
   const columns = [
-    { key: 'to_number', label: 'TO Number', mono: true },
+    { key: 'to_number', label: T("TO Number"), mono: true },
     {
       key: 'source_warehouse_id',
-      label: 'Source',
+      label: T("Source"),
       render: (r) => warehouses.find((w) => w.warehouse_id === r.source_warehouse_id)?.warehouse_code || r.source_warehouse_id,
     },
     {
       key: 'destination_warehouse_id',
-      label: 'Dest',
+      label: T("Dest"),
       render: (r) => warehouses.find((w) => w.warehouse_id === r.destination_warehouse_id)?.warehouse_code || r.destination_warehouse_id,
     },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
-    { key: 'created_by', label: 'Created By' },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
+    { key: 'created_by', label: T("Created By") },
     {
       key: 'created_at',
-      label: 'Created',
-      render: (r) => r.created_at ? new Date(r.created_at).toLocaleDateString() : '-',
+      label: T("Created"),
+      render: (r) => r.created_at ? formatDate(r.created_at) : '-',
     },
   ];
 
-  const thStyle = { textAlign: 'left', padding: '6px 8px', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 };
+  const thStyle = { textAlign: 'start', padding: '6px 8px', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 };
   const tdStyle = { padding: '6px 8px' };
 
   const canCancel = selected && ['OPEN', 'PARTIALLY_PICKED'].includes(selected.status);
@@ -342,27 +344,27 @@ export default function TransferOrders() {
 
   return (
     <div>
-      <PageHeader title="Transfer Orders" />
+      <PageHeader title={T("Transfer Orders")} />
 
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Status:</label>
+        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("Status:")}</label>
         <select className="form-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} style={{ width: 200 }}>
-          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s === 'All' ? T('All') : TStatus(s)}</option>)}
         </select>
-        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Source:</label>
+        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("Source:")}</label>
         <select className="form-select" value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }} style={{ width: 140 }}>
           {warehouseOptions.map((w) => (
             <option key={w.warehouse_id || 'any'} value={w.warehouse_id}>{w.warehouse_code}</option>
           ))}
         </select>
-        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Dest:</label>
+        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("Dest:")}</label>
         <select className="form-select" value={destFilter} onChange={(e) => { setDestFilter(e.target.value); setPage(1); }} style={{ width: 140 }}>
           {warehouseOptions.map((w) => (
             <option key={w.warehouse_id || 'any'} value={w.warehouse_id}>{w.warehouse_code}</option>
           ))}
         </select>
-        <button className="btn btn-primary" onClick={openImport} style={{ marginLeft: 'auto' }}>
-          Import CSV
+        <button className="btn btn-primary" onClick={openImport} style={{ marginInlineStart: 'auto' }}>
+          {T("Import CSV")}
         </button>
       </div>
 
@@ -373,19 +375,19 @@ export default function TransferOrders() {
         pagination={pagination}
         onPageChange={setPage}
         onRowClick={viewTO}
-        emptyMessage="No transfer orders found"
+        emptyMessage={T("No transfer orders found")}
       />
 
       {selected && (
         <Modal
-          title={`TO ${selected.to_number}`}
+          title={TF("TO {}", selected.to_number)}
           onClose={() => setSelected(null)}
           footer={
             <>
-              <button className="btn btn-danger" onClick={deleteTO} disabled={!canDelete}>Delete</button>
-              <button className="btn" onClick={cancelTO} disabled={!canCancel}>Cancel TO</button>
-              <button className="btn btn-primary" onClick={startPicking} disabled={!canStartPicking}>Start Picking</button>
-              <button className="btn" onClick={() => setSelected(null)}>Close</button>
+              <button className="btn btn-danger" onClick={deleteTO} disabled={!canDelete}>{T("Delete")}</button>
+              <button className="btn" onClick={cancelTO} disabled={!canCancel}>{T("Cancel TO")}</button>
+              <button className="btn btn-primary" onClick={startPicking} disabled={!canStartPicking}>{T("Start Picking")}</button>
+              <button className="btn" onClick={() => setSelected(null)}>{T("Close")}</button>
             </>
           }
         >
@@ -393,29 +395,29 @@ export default function TransferOrders() {
             <div className="form-error" style={{ marginBottom: 12 }}>{actionError}</div>
           )}
           <div className="detail-grid" style={{ marginBottom: 16 }}>
-            <span className="detail-label">Source WH</span>
+            <span className="detail-label">{T("Source WH")}</span>
             <span>{warehouses.find((w) => w.warehouse_id === selected.source_warehouse_id)?.warehouse_code || selected.source_warehouse_id}</span>
-            <span className="detail-label">Dest WH</span>
+            <span className="detail-label">{T("Dest WH")}</span>
             <span>{warehouses.find((w) => w.warehouse_id === selected.destination_warehouse_id)?.warehouse_code || selected.destination_warehouse_id}</span>
-            <span className="detail-label">Status</span>
+            <span className="detail-label">{T("Status")}</span>
             <span><StatusTag status={selected.status} /></span>
-            <span className="detail-label">Created By</span>
+            <span className="detail-label">{T("Created By")}</span>
             <span>{selected.created_by}</span>
-            <span className="detail-label">Notes</span>
+            <span className="detail-label">{T("Notes")}</span>
             <span>{selected.notes || '-'}</span>
           </div>
 
-          <strong style={{ fontSize: 13 }}>Lines</strong>
+          <strong style={{ fontSize: 13 }}>{T("Lines")}</strong>
           <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse', marginBottom: 16 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 <th style={thStyle}>SKU</th>
-                <th style={thStyle}>Item</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Requested</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Committed</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Picked</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Approved</th>
-                <th style={thStyle}>Status</th>
+                <th style={thStyle}>{T("Item")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Requested")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Committed")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Picked")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Approved")}</th>
+                <th style={thStyle}>{T("Status")}</th>
                 <th style={thStyle}></th>
               </tr>
             </thead>
@@ -424,14 +426,14 @@ export default function TransferOrders() {
                 <tr key={l.to_line_id} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td className="mono" style={tdStyle}>{l.sku}</td>
                   <td style={{ ...tdStyle, color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{l.requested_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{l.committed_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{l.picked_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{l.approved_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{l.requested_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{l.committed_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{l.picked_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{l.approved_qty}</td>
                   <td style={tdStyle}><StatusTag status={l.status} /></td>
                   <td style={tdStyle}>
                     {l.status !== 'SHORT_CLOSED' && l.status !== 'APPROVED' && l.committed_qty > l.approved_qty && (
-                      <button className="btn btn-sm" onClick={() => shortCloseLine(l.to_line_id)}>Short-Close</button>
+                      <button className="btn btn-sm" onClick={() => shortCloseLine(l.to_line_id)}>{T("Short-Close")}</button>
                     )}
                   </td>
                 </tr>
@@ -441,15 +443,15 @@ export default function TransferOrders() {
 
           {detailApprovals.length > 0 && (
             <>
-              <strong style={{ fontSize: 13 }}>Approvals</strong>
+              <strong style={{ fontSize: 13 }}>{T("Approvals")}</strong>
               <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse', marginTop: 8 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={thStyle}>Submitted By</th>
-                    <th style={thStyle}>Submitted At</th>
-                    <th style={thStyle}>Status</th>
-                    <th style={thStyle}>Approver</th>
-                    <th style={thStyle}>Reason</th>
+                    <th style={thStyle}>{T("Submitted By")}</th>
+                    <th style={thStyle}>{T("Submitted At")}</th>
+                    <th style={thStyle}>{T("Status")}</th>
+                    <th style={thStyle}>{T("Approver")}</th>
+                    <th style={thStyle}>{T("Reason")}</th>
                     <th style={thStyle}></th>
                   </tr>
                 </thead>
@@ -457,15 +459,15 @@ export default function TransferOrders() {
                   {detailApprovals.map((a) => (
                     <tr key={a.to_approval_id} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={tdStyle}>{a.submitted_by}</td>
-                      <td className="mono" style={tdStyle}>{a.submitted_at ? new Date(a.submitted_at).toLocaleString() : '-'}</td>
+                      <td className="mono" style={tdStyle}>{a.submitted_at ? formatDateTime(a.submitted_at) : '-'}</td>
                       <td style={tdStyle}><StatusTag status={a.status} /></td>
                       <td style={tdStyle}>{a.approved_by || '-'}</td>
                       <td style={{ ...tdStyle, color: 'var(--text-secondary)' }}>{a.rejection_reason || '-'}</td>
                       <td style={tdStyle}>
                         {a.status === 'PENDING' && (
                           <>
-                            <button className="btn btn-sm btn-primary" onClick={() => approveApproval(a.to_approval_id)} style={{ marginRight: 6 }}>Approve</button>
-                            <button className="btn btn-sm btn-danger" onClick={() => { setRejectingApprovalId(a.to_approval_id); setRejectionReason(''); }}>Reject</button>
+                            <button className="btn btn-sm btn-primary" onClick={() => approveApproval(a.to_approval_id)} style={{ marginInlineEnd: 6 }}>{T("Approve")}</button>
+                            <button className="btn btn-sm btn-danger" onClick={() => { setRejectingApprovalId(a.to_approval_id); setRejectionReason(''); }}>{T("Reject")}</button>
                           </>
                         )}
                       </td>
@@ -480,38 +482,36 @@ export default function TransferOrders() {
 
       {rejectingApprovalId != null && (
         <Modal
-          title="Reject submission"
+          title={T("Reject submission")}
           onClose={() => setRejectingApprovalId(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setRejectingApprovalId(null)}>Cancel</button>
-              <button className="btn btn-danger" onClick={submitReject}>Reject</button>
+              <button className="btn" onClick={() => setRejectingApprovalId(null)}>{T("Cancel")}</button>
+              <button className="btn btn-danger" onClick={submitReject}>{T("Reject")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            Optional reason. Rejecting leaves source inventory in place
-            so the picker can re-pick; short-close the line instead if
-            the picks should not return to source.
+            {T("Optional reason. Rejecting leaves source inventory in place so the picker can re-pick; short-close the line instead if the picks should not return to source.")}
           </p>
           <textarea
             className="form-input"
             rows={3}
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
-            placeholder="Why are you rejecting?"
+            placeholder={T("Why are you rejecting?")}
           />
         </Modal>
       )}
 
       {importing && (
         <Modal
-          title="Import Transfer Order"
+          title={T("Import Transfer Order")}
           onClose={() => setImporting(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setImporting(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitImport}>Submit</button>
+              <button className="btn" onClick={() => setImporting(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitImport}>{T("Submit")}</button>
             </>
           }
         >
@@ -520,36 +520,36 @@ export default function TransferOrders() {
           )}
           {importErrors.length > 0 && (
             <div className="form-error" style={{ marginBottom: 12 }}>
-              <strong>Row errors:</strong>
+              <strong>{T("Row errors:")}</strong>
               <ul style={{ marginTop: 4, marginBottom: 0 }}>
                 {importErrors.map((e, idx) => (
-                  <li key={idx}>row {e.row_index}: {e.error_kind}{e.sku ? ` (${e.sku})` : ''}</li>
+                  <li key={idx}>{TF("row {}: {}{}", e.row_index, e.error_kind, e.sku ? ` (${e.sku})` : '')}</li>
                 ))}
               </ul>
             </div>
           )}
           <div className="form-row">
             <div className="form-group">
-              <label>Source Warehouse</label>
+              <label>{T("Source Warehouse")}</label>
               <select
                 className="form-select"
                 value={importForm.source_warehouse_code}
                 onChange={(e) => setImportForm({ ...importForm, source_warehouse_code: e.target.value })}
               >
-                <option value="">Select source...</option>
+                <option value="">{T("Select source...")}</option>
                 {warehouses.map((w) => (
                   <option key={w.warehouse_id} value={w.warehouse_code}>{w.warehouse_code}</option>
                 ))}
               </select>
             </div>
             <div className="form-group">
-              <label>Destination Warehouse</label>
+              <label>{T("Destination Warehouse")}</label>
               <select
                 className="form-select"
                 value={importForm.destination_warehouse_code}
                 onChange={(e) => setImportForm({ ...importForm, destination_warehouse_code: e.target.value })}
               >
-                <option value="">Select destination...</option>
+                <option value="">{T("Select destination...")}</option>
                 {warehouses.map((w) => (
                   <option key={w.warehouse_id} value={w.warehouse_code}>{w.warehouse_code}</option>
                 ))}
@@ -557,7 +557,7 @@ export default function TransferOrders() {
             </div>
           </div>
           <div className="form-group">
-            <label>Notes</label>
+            <label>{T("Notes")}</label>
             <input
               className="form-input"
               value={importForm.notes}
@@ -565,30 +565,30 @@ export default function TransferOrders() {
             />
           </div>
           <div className="form-group">
-            <label>CSV File (columns: sku, quantity)</label>
+            <label>{T("CSV File (columns: sku, quantity)")}</label>
             <input type="file" accept=".csv,text/csv" onChange={onImportFile} />
           </div>
           {importRows.length > 0 && (
             <div style={{ marginTop: 12, fontSize: 13 }}>
-              <strong>{importRows.length} row(s) ready</strong>
+              <strong>{importRows.length} {T("row(s) ready")}</strong>
               <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 6 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th style={thStyle}>SKU</th>
-                    <th style={{ ...thStyle, textAlign: 'right' }}>Quantity</th>
+                    <th style={{ ...thStyle, textAlign: 'end' }}>{T("Quantity")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {importRows.slice(0, 50).map((r, idx) => (
                     <tr key={idx}>
                       <td className="mono" style={tdStyle}>{r.sku}</td>
-                      <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{r.quantity}</td>
+                      <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{r.quantity}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {importRows.length > 50 && (
-                <p style={{ color: 'var(--text-secondary)' }}>+{importRows.length - 50} more...</p>
+                <p style={{ color: 'var(--text-secondary)' }}>+{importRows.length - 50} {T("more...")}</p>
               )}
             </div>
           )}
@@ -597,39 +597,37 @@ export default function TransferOrders() {
 
       {shortageState && (
         <Modal
-          title={`TO ${shortageState.to_number} created with shortages`}
+          title={TF("TO {} created with shortages", shortageState.to_number)}
           onClose={() => setShortageState(null)}
           footer={
             <>
-              <button className="btn" onClick={() => downloadShortageCsv(shortageState.shortages)}>Download Shortage CSV</button>
-              <button className="btn btn-danger" onClick={shortageCancelTO}>Cancel TO</button>
-              <button className="btn btn-primary" onClick={shortageCreateWithAvailable}>Create with Available</button>
+              <button className="btn" onClick={() => downloadShortageCsv(shortageState.shortages)}>{T("Download Shortage CSV")}</button>
+              <button className="btn btn-danger" onClick={shortageCancelTO}>{T("Cancel TO")}</button>
+              <button className="btn btn-primary" onClick={shortageCreateWithAvailable}>{T("Create with Available")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            The TO was created with committed quantities reduced to
-            available stock at the source warehouse. Lines below show
-            the shortfall.
+            {T("The TO was created with committed quantities reduced to available stock at the source warehouse. Lines below show the shortfall.")}
           </p>
           <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 <th style={thStyle}>SKU</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Requested</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Available</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Committed</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Shortfall</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Requested")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Available")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Committed")}</th>
+                <th style={{ ...thStyle, textAlign: 'end' }}>{T("Shortfall")}</th>
               </tr>
             </thead>
             <tbody>
               {shortageState.shortages.map((s, idx) => (
                 <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td className="mono" style={tdStyle}>{s.sku}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{s.requested_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{s.available_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{s.committed_qty}</td>
-                  <td className="mono" style={{ ...tdStyle, textAlign: 'right', color: 'var(--accent)' }}>{s.shortfall}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{s.requested_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{s.available_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{s.committed_qty}</td>
+                  <td className="mono" style={{ ...tdStyle, textAlign: 'end', color: 'var(--accent)' }}>{s.shortfall}</td>
                 </tr>
               ))}
             </tbody>

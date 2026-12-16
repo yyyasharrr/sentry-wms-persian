@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -51,7 +52,7 @@ export default function Zones() {
       loadZones();
     } else {
       const data = await res?.json();
-      setError(data?.error || 'Failed to save');
+      setError(TMsg(data?.error) || 'Failed to save');
     }
   }
 
@@ -65,55 +66,55 @@ export default function Zones() {
       loadZones();
     } else {
       const data = await res?.json();
-      setError(data?.error || 'Failed to delete zone');
+      setError(TMsg(data?.error) || 'Failed to delete zone');
       setDeleteTarget(null);
     }
   }
 
   const columns = [
-    { key: 'zone_code', label: 'Zone Code', mono: true },
-    { key: 'zone_name', label: 'Zone Name' },
-    { key: 'zone_type', label: 'Type' },
-    { key: 'is_active', label: 'Active', render: (r) => r.is_active ? 'Yes' : 'No' },
+    { key: 'zone_code', label: T("Zone Code"), mono: true },
+    { key: 'zone_name', label: T("Zone Name") },
+    { key: 'zone_type', label: T("Type") },
+    { key: 'is_active', label: T("Active"), render: (r) => r.is_active ? T("Yes") : T("No") },
     { key: 'actions', label: '', render: (r) => (
       <div style={{ display: 'flex', gap: 4 }}>
-        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label="Edit" title="Edit">&#9998;</button>
-        <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); setDeleteTarget(r); }} aria-label="Delete" title="Delete">&#128465;</button>
+        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label={T("Edit")} title={T("Edit")}>&#9998;</button>
+        <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); setDeleteTarget(r); }} aria-label={T("Delete")} title={T("Delete")}>&#128465;</button>
       </div>
     )},
   ];
 
   return (
     <div>
-      <PageHeader title="Zones">
-        <button className="btn btn-primary" onClick={openCreate}>New Zone</button>
+      <PageHeader title={T("Zones")}>
+        <button className="btn btn-primary" onClick={openCreate}>{T("New Zone")}</button>
       </PageHeader>
-      <DataTable rowKey="zone_id" columns={columns} data={zones} emptyMessage="No zones found" />
+      <DataTable rowKey="zone_id" columns={columns} data={zones} emptyMessage={T("No zones found")} />
 
       {showModal && (
         <Modal
-          title={editId ? 'Edit Zone' : 'New Zone'}
+          title={editId ? T("Edit Zone") : T("New Zone")}
           onClose={() => { setShowModal(false); setError(''); }}
           footer={
             <>
-              <button className="btn" onClick={() => { setShowModal(false); setError(''); }}>Cancel</button>
-              <button className="btn btn-primary" onClick={save}>Save</button>
+              <button className="btn" onClick={() => { setShowModal(false); setError(''); }}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={save}>{T("Save")}</button>
             </>
           }
         >
-          {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
+          {error && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(error)}</div>}
           <div className="form-group">
-            <label>Zone Code</label>
+            <label>{T("Zone Code")}</label>
             <input className="form-input" value={form.zone_code || ''} onChange={(e) => setForm({ ...form, zone_code: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Zone Name</label>
+            <label>{T("Zone Name")}</label>
             <input className="form-input" value={form.zone_name || ''} onChange={(e) => setForm({ ...form, zone_name: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Type</label>
+            <label>{T("Type")}</label>
             <select className="form-select" value={form.zone_type || ''} onChange={(e) => setForm({ ...form, zone_type: e.target.value })}>
-              <option value="">Select type</option>
+              <option value="">{T("Select type")}</option>
               {ZONE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
@@ -122,20 +123,19 @@ export default function Zones() {
 
       {deleteTarget && (
         <Modal
-          title={`Delete zone ${deleteTarget.zone_code || ''}?`}
+          title={TF("Delete zone {}?", deleteTarget.zone_code || '')}
           onClose={() => setDeleteTarget(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setDeleteTarget(null)}>Cancel</button>
-              <button className="btn btn-danger" onClick={deleteZone}>Delete</button>
+              <button className="btn" onClick={() => setDeleteTarget(null)}>{T("Cancel")}</button>
+              <button className="btn btn-danger" onClick={deleteZone}>{T("Delete")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13 }}>
-            This permanently removes the zone. Bins assigned to it must be
-            reassigned or deleted first.
+            {T("This permanently removes the zone. Bins assigned to it must be reassigned or deleted first.")}
           </p>
-          {error && <div className="form-error" style={{ marginTop: 12 }}>{error}</div>}
+          {error && <div className="form-error" style={{ marginTop: 12 }}>{TMsg(error)}</div>}
         </Modal>
       )}
     </div>

@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -133,19 +135,19 @@ export default function Adjustments() {
     setSuccess('');
 
     if (!form.bin_id || !form.item_id || !form.quantity) {
-      setError('Bin, item, and quantity are required.');
+      setError(T("Bin, item, and quantity are required."));
       return;
     }
 
     const reason = (form.reason || '').trim();
     if (!reason) {
-      setError('Reason is required for audit traceability.');
+      setError(T("Reason is required for audit traceability."));
       return;
     }
 
     const qty = parseInt(form.quantity, 10);
     if (isNaN(qty) || qty <= 0) {
-      setError('Quantity must be a positive number.');
+      setError(T("Quantity must be a positive number."));
       return;
     }
 
@@ -161,17 +163,17 @@ export default function Adjustments() {
       });
 
       if (res?.ok) {
-        setSuccess('Adjustment created successfully.');
+        setSuccess(T("Adjustment created successfully."));
         setForm({ bin_id: '', item_id: '', adjustment_type: 'Add', quantity: '', reason: '' });
         setBinSearch('');
         setItemSearch('');
         loadAdjustments();
       } else {
         const data = await res.json().catch(() => null);
-        setError(data?.error || data?.message || 'Failed to create adjustment.');
+        setError(TMsg(data?.error) || data?.message || 'Failed to create adjustment.');
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError(T("Network error. Please try again."));
     }
     setSubmitting(false);
   }
@@ -179,28 +181,28 @@ export default function Adjustments() {
   function typeTag(type) {
     if (!type) return '-';
     const t = type.toLowerCase();
-    if (t === 'add') return <span className="tag tag-success">Add</span>;
-    if (t === 'remove') return <span className="tag tag-danger">Remove</span>;
+    if (t === 'add') return <span className="tag tag-success">{T("Add")}</span>;
+    if (t === 'remove') return <span className="tag tag-danger">{T("Remove")}</span>;
     return <span className="tag tag-warning">{type}</span>;
   }
 
   return (
     <div>
-      <PageHeader title="Inventory Adjustments" />
+      <PageHeader title={T("Inventory Adjustments")} />
 
       <div className="settings-section">
-        <h3>Create Adjustment</h3>
+        <h3>{T("Create Adjustment")}</h3>
 
-        {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: '#d4edda', color: '#155724', borderRadius: 8 }}>{success}</div>}
-        {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: '#f8d7da', color: '#842029', borderRadius: 8 }}>{error}</div>}
+        {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: '#d4edda', color: '#155724', borderRadius: 8 }}>{TMsg(success)}</div>}
+        {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: '#f8d7da', color: '#842029', borderRadius: 8 }}>{TMsg(error)}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
             <div className="form-group" ref={binRef} style={{ position: 'relative' }}>
-              <label>Bin {binSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>{T("Bin")} {binSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{T("(searching...)")}</span>}</label>
               <input
                 className="form-input mono"
-                placeholder="Type bin code to search"
+                placeholder={T("Type bin code to search")}
                 value={binSearch}
                 onChange={(e) => { setBinSearch(e.target.value); updateForm('bin_id', ''); setBinOpen(true); }}
                 onFocus={() => setBinOpen(true)}
@@ -217,16 +219,16 @@ export default function Adjustments() {
               )}
               {binOpen && !binSearching && binSearch.trim().length >= 1 && !form.bin_id && binResults.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No bins match "{binSearch.trim()}" in this warehouse.
+                  {T("No bins match \"")}{binSearch.trim()}{T("\" in this warehouse.")}
                 </div>
               )}
             </div>
 
             <div className="form-group" ref={itemRef} style={{ position: 'relative' }}>
-              <label>Item {itemSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>{T("Item")} {itemSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{T("(searching...)")}</span>}</label>
               <input
                 className="form-input"
-                placeholder="Type SKU or item name (min 2 chars)"
+                placeholder={T("Type SKU or item name (min 2 chars)")}
                 value={itemSearch}
                 onChange={(e) => { setItemSearch(e.target.value); updateForm('item_id', ''); setItemOpen(true); }}
                 onFocus={() => setItemOpen(true)}
@@ -243,7 +245,7 @@ export default function Adjustments() {
               )}
               {itemOpen && !itemSearching && itemSearch.trim().length >= 2 && !form.item_id && itemResults.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No items match "{itemSearch.trim()}".
+                  {T("No items match \"")}{itemSearch.trim()}".
                 </div>
               )}
             </div>
@@ -251,37 +253,37 @@ export default function Adjustments() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Type</label>
+              <label>{T("Type")}</label>
               <div style={{ display: 'flex', gap: 16, paddingTop: 6 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                   <input type="radio" name="adjustment_type" value="Add" checked={form.adjustment_type === 'Add'} onChange={() => updateForm('adjustment_type', 'Add')} />
-                  Add
+                  {T("Add")}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                   <input type="radio" name="adjustment_type" value="Remove" checked={form.adjustment_type === 'Remove'} onChange={() => updateForm('adjustment_type', 'Remove')} />
-                  Remove
+                  {T("Remove")}
                 </label>
               </div>
             </div>
 
             <div className="form-group">
-              <label>Quantity</label>
+              <label>{T("Quantity")}</label>
               <input
                 className="form-input"
                 type="number"
                 min="1"
-                placeholder="Qty"
+                placeholder={T("Qty")}
                 value={form.quantity}
                 onChange={(e) => updateForm('quantity', e.target.value)}
               />
             </div>
 
             <div className="form-group" style={{ flex: 2 }}>
-              <label>Reason / Notes</label>
+              <label>{T("Reason / Notes")}</label>
               <textarea
                 className="form-input"
                 rows={2}
-                placeholder="Reason for adjustment..."
+                placeholder={T("Reason for adjustment...")}
                 value={form.reason}
                 onChange={(e) => updateForm('reason', e.target.value)}
                 style={{ resize: 'vertical' }}
@@ -291,31 +293,31 @@ export default function Adjustments() {
 
           <div style={{ marginTop: 12 }}>
             <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Create Adjustment'}
+              {submitting ? T("Submitting...") : T("Create Adjustment")}
             </button>
           </div>
         </form>
       </div>
 
       <div className="settings-section" style={{ marginTop: 24 }}>
-        <h3>Recent Adjustments</h3>
+        <h3>{T("Recent Adjustments")}</h3>
         {loading ? (
-          <p style={{ color: '#888' }}>Loading...</p>
+          <p style={{ color: '#888' }}>{T("Loading...")}</p>
         ) : adjustments.length === 0 ? (
-          <p style={{ color: '#888' }}>No adjustments found.</p>
+          <p style={{ color: '#888' }}>{T("No adjustments found.")}</p>
         ) : (
           <div className="data-table-wrapper">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Type</th>
+                  <th>{T("Date")}</th>
+                  <th>{T("Type")}</th>
                   <th>SKU</th>
-                  <th>Item</th>
-                  <th>Bin</th>
-                  <th>Qty</th>
-                  <th>Reason</th>
-                  <th>User</th>
+                  <th>{T("Item")}</th>
+                  <th>{T("Bin")}</th>
+                  <th>{T("Qty")}</th>
+                  <th>{T("Reason")}</th>
+                  <th>{T("User")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -324,7 +326,7 @@ export default function Adjustments() {
                   const inferredType = qc === null ? null : qc >= 0 ? 'add' : 'remove';
                   return (
                     <tr key={adj.adjustment_id || idx}>
-                      <td style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{adj.adjusted_at ? new Date(adj.adjusted_at).toLocaleString() : '-'}</td>
+                      <td style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{adj.adjusted_at ? formatDateTime(adj.adjusted_at) : '-'}</td>
                       <td>{typeTag(inferredType)}</td>
                       <td style={{ fontFamily: 'monospace' }}>{adj.sku || '-'}</td>
                       <td>{adj.item_name || '-'}</td>

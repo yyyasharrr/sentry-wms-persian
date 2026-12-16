@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
@@ -152,10 +153,10 @@ export default function Settings() {
     const res = await api.put('/admin/settings', { settings: draftSettings });
     if (res?.ok) {
       setSavedSettings({ ...draftSettings });
-      setSettingsSuccess('Settings saved');
+      setSettingsSuccess(T("Settings saved"));
     } else {
       const data = await res?.json();
-      setSettingsError(data?.error || 'Failed to save settings');
+      setSettingsError(TMsg(data?.error) || 'Failed to save settings');
     }
     setSettingsSaving(false);
   }
@@ -253,7 +254,7 @@ export default function Settings() {
     for (let i = 0; i < entries.length; i++) {
       const itemId = ids[i];
       if (!itemId) {
-        setFormError(`Unknown SKU: ${entries[i].sku}`);
+        setFormError(TF("Unknown SKU: {}", entries[i].sku));
         return;
       }
       resolved.push({ item_id: itemId, quantity_ordered: Number(entries[i].quantity_ordered) });
@@ -267,12 +268,12 @@ export default function Settings() {
     };
     const res = await api.post('/admin/purchase-orders', body);
     if (res?.ok) {
-      setFormSuccess('PO created');
+      setFormSuccess(T("PO created"));
       setShowPO(false);
       setPoForm({ po_number: '', vendor_name: '', vendor_address: '', warehouse_id: warehouseId, lines: [{ sku: '', quantity_ordered: '' }] });
     } else {
       const data = await res?.json();
-      setFormError(data?.error || 'Failed to create PO');
+      setFormError(TMsg(data?.error) || 'Failed to create PO');
     }
   }
 
@@ -293,7 +294,7 @@ export default function Settings() {
     for (let i = 0; i < entries.length; i++) {
       const itemId = ids[i];
       if (!itemId) {
-        setFormError(`Unknown SKU: ${entries[i].sku}`);
+        setFormError(TF("Unknown SKU: {}", entries[i].sku));
         return;
       }
       resolved.push({ item_id: itemId, quantity_ordered: Number(entries[i].quantity_ordered) });
@@ -309,12 +310,12 @@ export default function Settings() {
     };
     const res = await api.post('/admin/sales-orders', body);
     if (res?.ok) {
-      setFormSuccess('SO created');
+      setFormSuccess(T("SO created"));
       setShowSO(false);
       setSoForm({ order_number: '', customer_name: '', address_line_1: '', address_line_2: '', city: '', state: '', zip: '', phone: '', warehouse_id: warehouseId, lines: [{ sku: '', quantity_ordered: '' }] });
     } else {
       const data = await res?.json();
-      setFormError(data?.error || 'Failed to create SO');
+      setFormError(TMsg(data?.error) || 'Failed to create SO');
     }
   }
 
@@ -330,36 +331,36 @@ export default function Settings() {
           <option key={k} value={k.toUpperCase()} />
         ))}
       </datalist>
-      <PageHeader title="Settings" />
+      <PageHeader title={T("Settings")} />
 
       {formSuccess && <div style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--success-bg)', color: 'var(--success)', borderRadius: 'var(--radius)', fontSize: 13 }}>{formSuccess}</div>}
 
       {/* Warehouse config */}
       <div className="settings-section">
-        <h3>Warehouse</h3>
+        <h3>{T("Warehouse")}</h3>
         {warehouse && !editingWh && (
           <div>
             <div className="detail-grid" style={{ marginBottom: 12 }}>
-              <span className="detail-label">Name</span><span>{warehouse.warehouse_name}</span>
-              <span className="detail-label">Code</span><span className="mono">{warehouse.warehouse_code}</span>
-              <span className="detail-label">Address</span><span>{warehouse.address || '-'}</span>
+              <span className="detail-label">{T("Name")}</span><span>{warehouse.warehouse_name}</span>
+              <span className="detail-label">{T("Code")}</span><span className="mono">{warehouse.warehouse_code}</span>
+              <span className="detail-label">{T("Address")}</span><span>{warehouse.address || '-'}</span>
             </div>
-            <button className="btn btn-sm" onClick={() => setEditingWh(true)}>Edit</button>
+            <button className="btn btn-sm" onClick={() => setEditingWh(true)}>{T("Edit")}</button>
           </div>
         )}
         {editingWh && (
           <div>
             <div className="form-group">
-              <label>Name</label>
+              <label>{T("Name")}</label>
               <input className="form-input" value={whForm.warehouse_name || ''} onChange={(e) => setWhForm({ ...whForm, warehouse_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Address</label>
+              <label>{T("Address")}</label>
               <input className="form-input" value={whForm.address || ''} onChange={(e) => setWhForm({ ...whForm, address: e.target.value })} />
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn" onClick={() => setEditingWh(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={saveWarehouse}>Save</button>
+              <button className="btn" onClick={() => setEditingWh(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={saveWarehouse}>{T("Save")}</button>
             </div>
           </div>
         )}
@@ -367,17 +368,17 @@ export default function Settings() {
 
       {/* Manual PO/SO */}
       <div className="settings-section">
-        <h3>Manual Entry</h3>
-        <p className="settings-note">For standalone deployments or testing only. In production, POs and SOs come from your ERP.</p>
+        <h3>{T("Manual Entry")}</h3>
+        <p className="settings-note">{T("For standalone deployments or testing only. In production, POs and SOs come from your ERP.")}</p>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn" onClick={openPoModal}>Create Purchase Order</button>
-          <button className="btn" onClick={openSoModal}>Create Sales Order</button>
+          <button className="btn" onClick={openPoModal}>{T("Create Purchase Order")}</button>
+          <button className="btn" onClick={openSoModal}>{T("Create Sales Order")}</button>
         </div>
       </div>
 
       {/* Fulfillment Workflow */}
       <div className="settings-section">
-        <h3>Fulfillment Workflow</h3>
+        <h3>{T("Fulfillment Workflow")}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -385,25 +386,25 @@ export default function Settings() {
               checked={toBool(draftSettings.require_packing_before_shipping)}
               onChange={(e) => updateDraft('require_packing_before_shipping', String(e.target.checked))}
             />
-            Require packing before shipping
+            {T("Require packing before shipping")}
           </label>
         </div>
-        <p className="settings-note">When enabled, orders must be packed before they can be shipped. When disabled, picked orders can be shipped directly.</p>
+        <p className="settings-note">{T("When enabled, orders must be packed before they can be shipped. When disabled, picked orders can be shipped directly.")}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', marginTop: 8 }}>
-          <label style={{ fontSize: 13, whiteSpace: 'nowrap' }}>Default Receiving Bin</label>
+          <label style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{T("Default Receiving Bin")}</label>
           <select
             className="form-select"
             style={{ width: 200 }}
             value={draftSettings.default_receiving_bin || ''}
             onChange={(e) => updateDraft('default_receiving_bin', e.target.value)}
           >
-            <option value="">Select bin...</option>
+            <option value="">{T("Select bin...")}</option>
             {receivingBins.map((b) => (
               <option key={b.bin_id} value={String(b.bin_id)}>{b.bin_code}</option>
             ))}
           </select>
         </div>
-        <p className="settings-note">The default bin where received items are staged. Mobile users can override this per session.</p>
+        <p className="settings-note">{T("The default bin where received items are staged. Mobile users can override this per session.")}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', marginTop: 8 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -411,15 +412,15 @@ export default function Settings() {
               checked={toBool(draftSettings.allow_over_receiving)}
               onChange={(e) => updateDraft('allow_over_receiving', String(e.target.checked))}
             />
-            Allow over-receiving
+            {T("Allow over-receiving")}
           </label>
         </div>
-        <p className="settings-note">When enabled, users can receive more than the PO quantity (with a warning). When disabled, over-receiving is blocked.</p>
+        <p className="settings-note">{T("When enabled, users can receive more than the PO quantity (with a warning). When disabled, over-receiving is blocked.")}</p>
       </div>
 
       {/* Mobile App Settings */}
       <div className="settings-section">
-        <h3>Mobile App</h3>
+        <h3>{T("Mobile App")}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -427,15 +428,15 @@ export default function Settings() {
               checked={toBool(draftSettings.count_show_expected)}
               onChange={(e) => updateDraft('count_show_expected', String(e.target.checked))}
             />
-            Show expected quantities during cycle counts
+            {T("Show expected quantities during cycle counts")}
           </label>
         </div>
-        <p className="settings-note">When disabled, counters won't see expected quantities - useful for blind counts.</p>
+        <p className="settings-note">{T("When disabled, counters won't see expected quantities - useful for blind counts.")}</p>
       </div>
 
       {/* Inventory */}
       <div className="settings-section">
-        <h3>Inventory</h3>
+        <h3>{T("Inventory")}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -443,14 +444,14 @@ export default function Settings() {
               checked={toBool(draftSettings.require_count_approval_separation)}
               onChange={(e) => updateDraft('require_count_approval_separation', String(e.target.checked))}
             />
-            Require separate approver for cycle count adjustments
+            {T("Require separate approver for cycle count adjustments")}
           </label>
         </div>
-        <p className="settings-note">When enabled, the admin who performed a cycle count cannot approve the resulting adjustments. A different admin must review and approve.</p>
+        <p className="settings-note">{T("When enabled, the admin who performed a cycle count cannot approve the resulting adjustments. A different admin must review and approve.")}</p>
       </div>
 
       <div className="settings-section">
-        <h3>POS</h3>
+        <h3>{T("POS")}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -458,14 +459,14 @@ export default function Settings() {
               checked={toBool(draftSettings.pos_activity_enabled)}
               onChange={(e) => updateDraft('pos_activity_enabled', String(e.target.checked))}
             />
-            Show the POS Activity dashboard
+            {T("Show the POS Activity dashboard")}
           </label>
         </div>
-        <p className="settings-note">Adds a POS Activity tab to the Outbound nav with point-of-sale order activity and daily KPIs. Off by default; enable it for deployments that use the POS checkout surface.</p>
+        <p className="settings-note">{T("Adds a POS Activity tab to the Outbound nav with point-of-sale order activity and daily KPIs. Off by default; enable it for deployments that use the POS checkout surface.")}</p>
       </div>
 
       <div className="settings-section">
-        <h3>Fraud Review</h3>
+        <h3>{T("Fraud Review")}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -473,21 +474,17 @@ export default function Settings() {
               checked={toBool(draftSettings.fraud_review_billing_shipping)}
               onChange={(e) => updateDraft('fraud_review_billing_shipping', String(e.target.checked))}
             />
-            Auto-flag orders where billing and shipping addresses differ
+            {T("Auto-flag orders where billing and shipping addresses differ")}
           </label>
         </div>
-        <p className="settings-note">One built-in heuristic for the Outbound &gt; Fraud queue: when on, an inbound order whose billing and shipping addresses diverge (street / city / state / postal, both sides populated) lands in FRAUD_REVIEW and is held out of picking until a CSR clears it. Off by default. A CSR can always flag or clear an order manually regardless of this setting.</p>
+        <p className="settings-note">{T("One built-in heuristic for the Outbound > Fraud queue: when on, an inbound order whose billing and shipping addresses diverge (street / city / state / postal, both sides populated) lands in FRAUD_REVIEW and is held out of picking until a CSR clears it. Off by default. A CSR can always flag or clear an order manually regardless of this setting.")}</p>
       </div>
 
       <div className="settings-section">
-        <h3>Marketplace Health</h3>
+        <h3>{T("Marketplace Health")}</h3>
         <p className="settings-note">
-          Channels shown on the Dashboard &gt; Marketplace Health view. Origin is
-          matched verbatim against each sales order's <code>order_origin</code>
-          value (the label the inbound channel mapping writes, or
-          &quot;Phone Order&quot; for POS phone orders); Label is the display name
-          on the bubble. With no channels configured the view shows nothing -- add
-          one row per channel you want a health bubble for.
+          {T("Channels shown on the Dashboard > Marketplace Health view. Origin is matched verbatim against each sales order's")} <code>order_origin</code>
+          {T("value (the label the inbound channel mapping writes, or \"Phone Order\" for POS phone orders); Label is the display name on the bubble. With no channels configured the view shows nothing -- add one row per channel you want a health bubble for.")}
         </p>
         {bubbleRows().map((b, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, padding: '4px 0', maxWidth: 560, alignItems: 'center' }}>
@@ -496,71 +493,70 @@ export default function Settings() {
               style={{ flex: 1 }}
               value={b.origin || ''}
               onChange={(e) => updateBubble(i, 'origin', e.target.value)}
-              placeholder="order_origin value (e.g. AMAZON)"
+              placeholder={T("order_origin value (e.g. AMAZON)")}
             />
             <input
               className="form-input"
               style={{ flex: 1 }}
               value={b.label || ''}
               onChange={(e) => updateBubble(i, 'label', e.target.value)}
-              placeholder="Display label (e.g. Amazon)"
+              placeholder={T("Display label (e.g. Amazon)")}
             />
             <button type="button" className="btn btn-secondary" onClick={() => removeBubble(i)}>
-              Remove
+              {T("Remove")}
             </button>
           </div>
         ))}
         <div style={{ padding: '8px 0' }}>
           <button type="button" className="btn btn-secondary" onClick={addBubble}>
-            Add channel
+            {T("Add channel")}
           </button>
         </div>
       </div>
 
       {/* Picking Ticket branding */}
       <div className="settings-section">
-        <h3>Picking Ticket</h3>
+        <h3>{T("Picking Ticket")}</h3>
         <p className="settings-note">
-          Branding for the printable packing slip (Outbound &gt; Picking Tickets).
-          All fields are optional; leave them blank for a clean, unbranded slip.
+          {T("Branding for the printable packing slip (Outbound > Picking Tickets). All fields are optional; leave them blank for a clean, unbranded slip.")}
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Company name</label>
+          <label style={{ fontSize: 13 }}>{T("Company name")}</label>
           <input
             className="form-input"
             value={draftSettings.picking_ticket_company_name || ''}
             onChange={(e) => updateDraft('picking_ticket_company_name', e.target.value)}
-            placeholder="e.g. Acme Distribution"
+            placeholder={T("e.g. Acme Distribution")}
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Company address</label>
+          <label style={{ fontSize: 13 }}>{T("Company address")}</label>
           <textarea
             className="form-input"
             rows={4}
             value={draftSettings.picking_ticket_company_address || ''}
             onChange={(e) => updateDraft('picking_ticket_company_address', e.target.value)}
-            placeholder={'One line per row, e.g.\n123 Warehouse Way\nSuite 100\nCity ST 00000'}
+            placeholder={T("One line per row, e.g. 123 Warehouse Way Suite 100 City ST 00000")}
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Logo URL</label>
+          <label style={{ fontSize: 13 }}>{T("Logo URL")}</label>
           <input
             className="form-input"
             value={draftSettings.picking_ticket_logo_url || ''}
             onChange={(e) => updateDraft('picking_ticket_logo_url', e.target.value)}
             placeholder="/picking-tickets/logo.png or https://..."
           />
-          <p className="settings-note">Path or URL to a logo image shown in the slip header. Blank hides it.</p>
+          <p className="settings-note">{T("Path or URL to a logo image shown in the slip header. Blank hides it.")}</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Returns text</label>
+          <label style={{ fontSize: 13 }}>{T("Returns text")}</label>
           <textarea
             className="form-input"
             rows={3}
             value={draftSettings.picking_ticket_returns_text || ''}
             onChange={(e) => updateDraft('picking_ticket_returns_text', e.target.value)}
-            placeholder="e.g. Returns accepted within 30 days. See example.com/returns."
+            placeholder={T("e.g. Returns accepted within 30 days. See example.com/returns.")}
           />
         </div>
       </div>
@@ -568,46 +564,46 @@ export default function Settings() {
       {/* Save button */}
       <div className="settings-section" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <button className="btn btn-primary" onClick={saveSettings} disabled={!hasUnsavedChanges || settingsSaving}>
-          {settingsSaving ? 'Saving...' : 'Save Settings'}
+          {settingsSaving ? T("Saving...") : T("Save Settings")}
         </button>
-        {hasUnsavedChanges && <span style={{ fontSize: 12, color: 'var(--copper)' }}>Unsaved changes</span>}
+        {hasUnsavedChanges && <span style={{ fontSize: 12, color: 'var(--copper)' }}>{T("Unsaved changes")}</span>}
         {settingsSuccess && <span style={{ fontSize: 12, color: 'var(--success)' }}>{settingsSuccess}</span>}
         {settingsError && <span style={{ fontSize: 12, color: 'var(--danger)' }}>{settingsError}</span>}
       </div>
 
       {/* About */}
       <div className="settings-section">
-        <h3>About</h3>
+        <h3>{T("About")}</h3>
         <div className="detail-grid">
-          <span className="detail-label">Version</span><span className="mono">1.37.0</span>
-          <span className="detail-label">Repository</span><span><a href="https://github.com/hightower-systems/sentry-wms" target="_blank" rel="noopener noreferrer">github.com/hightower-systems/sentry-wms</a></span>
+          <span className="detail-label">{T("Version")}</span><span className="mono">1.37.0</span>
+          <span className="detail-label">{T("Repository")}</span><span><a href="https://github.com/hightower-systems/sentry-wms" target="_blank" rel="noopener noreferrer">github.com/hightower-systems/sentry-wms</a></span>
         </div>
       </div>
 
       {/* PO Modal */}
       {showPO && (
-        <Modal title="Create Purchase Order" onClose={closePoModal}
-          footer={<><button className="btn" onClick={closePoModal}>Cancel</button><button className="btn btn-primary" onClick={createPO}>Create PO</button></>}
+        <Modal title={T("Create Purchase Order")} onClose={closePoModal}
+          footer={<><button className="btn" onClick={closePoModal}>{T("Cancel")}</button><button className="btn btn-primary" onClick={createPO}>{T("Create PO")}</button></>}
         >
-          {formError && <div className="form-error" style={{ marginBottom: 12 }}>{formError}</div>}
+          {formError && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(formError)}</div>}
           <div className="form-row">
             <div className="form-group">
-              <label>PO Number</label>
+              <label>{T("PO Number")}</label>
               <input className="form-input" value={poForm.po_number} onChange={(e) => setPoForm({ ...poForm, po_number: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Vendor</label>
+              <label>{T("Vendor")}</label>
               <input className="form-input" value={poForm.vendor_name} onChange={(e) => setPoForm({ ...poForm, vendor_name: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Vendor Address</label>
-            <input className="form-input" value={poForm.vendor_address} onChange={(e) => setPoForm({ ...poForm, vendor_address: e.target.value })} placeholder="Optional" />
+            <label>{T("Vendor Address")}</label>
+            <input className="form-input" value={poForm.vendor_address} onChange={(e) => setPoForm({ ...poForm, vendor_address: e.target.value })} placeholder={T("Optional")} />
           </div>
           <div style={{ marginTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)' }}>Lines</label>
-              <button className="btn btn-sm" onClick={addPOLine}>+ Line</button>
+              <label style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)' }}>{T("Lines")}</label>
+              <button className="btn btn-sm" onClick={addPOLine}>{T("+ Line")}</button>
             </div>
             {poForm.lines.map((line, i) => (
               <div className="form-row" key={i} style={{ marginBottom: 8 }}>
@@ -615,7 +611,7 @@ export default function Settings() {
                   <input className="form-input" list="settings-sku-datalist" placeholder="SKU" value={line.sku} onChange={(e) => updatePOLine(i, 'sku', e.target.value)} />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <input className="form-input" type="number" placeholder="Qty ordered" value={line.quantity_ordered} onChange={(e) => updatePOLine(i, 'quantity_ordered', e.target.value)} />
+                  <input className="form-input" type="number" placeholder={T("Qty ordered")} value={line.quantity_ordered} onChange={(e) => updatePOLine(i, 'quantity_ordered', e.target.value)} />
                 </div>
               </div>
             ))}
@@ -625,52 +621,52 @@ export default function Settings() {
 
       {/* SO Modal */}
       {showSO && (
-        <Modal title="Create Sales Order" onClose={closeSoModal}
-          footer={<><button className="btn" onClick={closeSoModal}>Cancel</button><button className="btn btn-primary" onClick={createSO}>Create SO</button></>}
+        <Modal title={T("Create Sales Order")} onClose={closeSoModal}
+          footer={<><button className="btn" onClick={closeSoModal}>{T("Cancel")}</button><button className="btn btn-primary" onClick={createSO}>{T("Create SO")}</button></>}
         >
-          {formError && <div className="form-error" style={{ marginBottom: 12 }}>{formError}</div>}
+          {formError && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(formError)}</div>}
           <div className="form-row">
             <div className="form-group">
-              <label>SO Number</label>
+              <label>{T("SO Number")}</label>
               <input className="form-input" value={soForm.order_number} onChange={(e) => setSoForm({ ...soForm, order_number: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Customer</label>
+              <label>{T("Customer")}</label>
               <input className="form-input" value={soForm.customer_name} onChange={(e) => setSoForm({ ...soForm, customer_name: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Address Line 1</label>
+            <label>{T("Address Line 1")}</label>
             <input className="form-input" value={soForm.address_line_1} onChange={(e) => setSoForm({ ...soForm, address_line_1: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Address Line 2</label>
+            <label>{T("Address Line 2")}</label>
             <input className="form-input" value={soForm.address_line_2} onChange={(e) => setSoForm({ ...soForm, address_line_2: e.target.value })} />
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>City</label>
+              <label>{T("City")}</label>
               <input className="form-input" value={soForm.city} onChange={(e) => setSoForm({ ...soForm, city: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>State</label>
+              <label>{T("State")}</label>
               <input className="form-input" value={soForm.state} onChange={(e) => setSoForm({ ...soForm, state: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Zip</label>
+              <label>{T("Zip")}</label>
               <input className="form-input" value={soForm.zip} onChange={(e) => setSoForm({ ...soForm, zip: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Phone</label>
+              <label>{T("Phone")}</label>
               <input className="form-input" value={soForm.phone} onChange={(e) => setSoForm({ ...soForm, phone: e.target.value })} />
             </div>
           </div>
           <div style={{ marginTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)' }}>Lines</label>
-              <button className="btn btn-sm" onClick={addSOLine}>+ Line</button>
+              <label style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)' }}>{T("Lines")}</label>
+              <button className="btn btn-sm" onClick={addSOLine}>{T("+ Line")}</button>
             </div>
             {soForm.lines.map((line, i) => (
               <div className="form-row" key={i} style={{ marginBottom: 8 }}>
@@ -678,7 +674,7 @@ export default function Settings() {
                   <input className="form-input" list="settings-sku-datalist" placeholder="SKU" value={line.sku} onChange={(e) => updateSOLine(i, 'sku', e.target.value)} />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <input className="form-input" type="number" placeholder="Quantity" value={line.quantity_ordered} onChange={(e) => updateSOLine(i, 'quantity_ordered', e.target.value)} />
+                  <input className="form-input" type="number" placeholder={T("Quantity")} value={line.quantity_ordered} onChange={(e) => updateSOLine(i, 'quantity_ordered', e.target.value)} />
                 </div>
               </div>
             ))}

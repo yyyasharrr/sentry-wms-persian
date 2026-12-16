@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useState } from 'react';
 import { api } from '../api.js';
 import Modal from './Modal.jsx';
@@ -47,7 +48,7 @@ export default function CreateRmaModal({ so, lines, onClose, onCreated }) {
       }
     }
     if (body.lines.length === 0) {
-      setError('Select at least one line to return');
+      setError(T("Select at least one line to return"));
       return;
     }
     if (memo.trim()) body.memo = memo.trim();
@@ -58,33 +59,33 @@ export default function CreateRmaModal({ so, lines, onClose, onCreated }) {
       onCreated?.(await res.json());
     } else {
       const data = await res?.json();
-      setError(data?.error || 'Failed to create RMA');
+      setError(TMsg(data?.error) || 'Failed to create RMA');
       setSaving(false);
     }
   }
 
   return (
     <Modal
-      title={`Create RMA for ${so.so_number}`}
+      title={TF("Create RMA for {}", so.so_number)}
       onClose={onClose}
       size="wide"
       footer={
         <>
-          <button className="btn" onClick={onClose} disabled={saving}>Cancel</button>
+          <button className="btn" onClick={onClose} disabled={saving}>{T("Cancel")}</button>
           <button
             className="btn btn-primary"
             onClick={submit}
             disabled={saving || returnableLines.length === 0}
           >
-            {saving ? 'Creating...' : 'Create RMA'}
+            {saving ? T("Creating...") : T("Create RMA")}
           </button>
         </>
       }
     >
-      {error && <div className="form-error">{error}</div>}
+      {error && <div className="form-error">{TMsg(error)}</div>}
       {returnableLines.length === 0 ? (
         <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-          No shipped lines to return.
+          {T("No shipped lines to return.")}
         </p>
       ) : (
         <table className="lines-table">
@@ -92,9 +93,9 @@ export default function CreateRmaModal({ so, lines, onClose, onCreated }) {
             <tr>
               <th style={{ width: 36 }}></th>
               <th>SKU</th>
-              <th>Item</th>
-              <th style={{ textAlign: 'right' }}>Shipped</th>
-              <th style={{ width: 100, textAlign: 'right' }}>Return Qty</th>
+              <th>{T("Item")}</th>
+              <th style={{ textAlign: 'end' }}>{T("Shipped")}</th>
+              <th style={{ width: 100, textAlign: 'end' }}>{T("Return Qty")}</th>
             </tr>
           </thead>
           <tbody>
@@ -114,12 +115,12 @@ export default function CreateRmaModal({ so, lines, onClose, onCreated }) {
                   </td>
                   <td className="mono">{l.sku}</td>
                   <td style={{ color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                  <td className="mono" style={{ textAlign: 'right' }}>{shipped}</td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="mono" style={{ textAlign: 'end' }}>{shipped}</td>
+                  <td style={{ textAlign: 'end' }}>
                     <input
                       type="number" min={1} max={shipped}
                       className="form-input mono"
-                      style={{ width: 80, textAlign: 'right', padding: '4px 8px' }}
+                      style={{ width: 80, textAlign: 'end', padding: '4px 8px' }}
                       value={checked ? qty : ''}
                       disabled={!checked}
                       data-testid={`create-rma-qty-${l.sku}`}
@@ -140,12 +141,12 @@ export default function CreateRmaModal({ so, lines, onClose, onCreated }) {
       {returnableLines.length > 0 && (
         <div style={{ marginTop: 16 }}>
           <label style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginBottom: 4 }}>
-            Note (optional)
+            {T("Note (optional)")}
           </label>
           <textarea
             className="form-input"
             rows={2}
-            placeholder="Operator note on this RMA"
+            placeholder={T("Operator note on this RMA")}
             value={memo}
             data-testid="create-rma-memo"
             onChange={(e) => setMemo(e.target.value)}

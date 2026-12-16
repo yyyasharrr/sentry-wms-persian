@@ -1,3 +1,4 @@
+import { T, TF, TMsg, TStatus } from '../i18n.js';
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -167,7 +168,7 @@ export default function RMA() {
       loadRmas();
     } else {
       const data = await res?.json().catch(() => ({}));
-      setVoidError(data?.error || 'Failed to void this RMA');
+      setVoidError(TMsg(data?.error) || 'Failed to void this RMA');
     }
   }
 
@@ -191,7 +192,7 @@ export default function RMA() {
     );
     setMemoSaving(false);
     if (res?.ok) {
-      setMemoMsg('Saved');
+      setMemoMsg(T("Saved"));
       setDetail((d) => (d ? { ...d, memo: memoDraft.trim() || null } : d));
     } else {
       const data = await res?.json().catch(() => ({}));
@@ -240,10 +241,10 @@ export default function RMA() {
 
   const columns = [
     { key: 'so_number', label: 'RMA', mono: true },
-    { key: 'customer_name', label: 'Customer', render: (r) => r.customer_name || '-' },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
+    { key: 'customer_name', label: T("Customer"), render: (r) => r.customer_name || '-' },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
     {
-      key: 'created_at', label: 'Created', mono: true,
+      key: 'created_at', label: T("Created"), mono: true,
       render: (r) => (r.created_at ? r.created_at.slice(0, 10) : '-'),
     },
   ];
@@ -262,13 +263,13 @@ export default function RMA() {
           onChange={(e) => setStatusFilter(e.target.value)}
         >
           {RMA_STATUS_OPTIONS.map((s) => (
-            <option key={s} value={s}>{s === 'All' ? 'All statuses' : s}</option>
+            <option key={s} value={s}>{s === "All" ? T("All statuses") : TStatus(s)}</option>
           ))}
         </select>
         <input
           className="form-input"
           style={{ width: 260 }}
-          placeholder="Search by RMA number"
+          placeholder={T("Search by RMA number")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -279,12 +280,12 @@ export default function RMA() {
         data={rmas}
         onRowClick={openRma}
         clickColumn="so_number"
-        emptyMessage="No RMAs found"
+        emptyMessage={T("No RMAs found")}
       />
 
       {selected && detail && (
         <Modal
-          title={`RMA ${detail.so_number}`}
+          title={TF("RMA {}", detail.so_number)}
           onClose={closeDetail}
           footer={
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
@@ -294,32 +295,32 @@ export default function RMA() {
                   onClick={() => { setVoidError(''); setConfirmVoid(true); }}
                   data-testid="rma-void"
                 >
-                  Delete RMA
+                  {T("Delete RMA")}
                 </button>
               ) : <span />}
-              <button className="btn" onClick={closeDetail}>Close</button>
+              <button className="btn" onClick={closeDetail}>{T("Close")}</button>
             </div>
           }
           size="wide"
         >
           <section className="section">
-            <div className="section-title">Summary</div>
+            <div className="section-title">{T("Summary")}</div>
             <div className="detail-grid detail-grid-2col" style={{ marginBottom: 0 }}>
-              <span className="detail-label">Status</span>
+              <span className="detail-label">{T("Status")}</span>
               <span><StatusTag status={detail.status} /></span>
-              <span className="detail-label">Customer</span>
+              <span className="detail-label">{T("Customer")}</span>
               <span>{detail.customer_name || '-'}</span>
-              <span className="detail-label">Warehouse</span>
+              <span className="detail-label">{T("Warehouse")}</span>
               <span className="mono">{detail.warehouse_id ?? '-'}</span>
             </div>
           </section>
 
           <section className="section">
-            <div className="section-title">Note</div>
+            <div className="section-title">{T("Note")}</div>
             <textarea
               className="form-input"
               rows={2}
-              placeholder="Operator note on this RMA"
+              placeholder={T("Operator note on this RMA")}
               value={memoDraft}
               data-testid="rma-memo"
               onChange={(e) => { setMemoDraft(e.target.value); setMemoMsg(''); }}
@@ -331,7 +332,7 @@ export default function RMA() {
                 disabled={memoSaving || memoDraft.trim() === (detail.memo || '').trim()}
                 data-testid="rma-memo-save"
               >
-                {memoSaving ? 'Saving...' : 'Save note'}
+                {memoSaving ? T("Saving...") : T("Save note")}
               </button>
               {memoMsg && (
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{memoMsg}</span>
@@ -341,21 +342,20 @@ export default function RMA() {
 
           {canReceive && (
             <section className="section">
-              <div className="section-title">Disposition</div>
+              <div className="section-title">{T("Disposition")}</div>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
-                Where the returned goods land: pick the sellable or
-                defective / open-box warehouse + bin before receiving.
+                {T("Where the returned goods land: pick the sellable or defective / open-box warehouse + bin before receiving.")}
               </p>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Warehouse</label>
+                  <label>{T("Warehouse")}</label>
                   <select
                     className="form-select"
                     value={dispWarehouseId}
                     onChange={onWarehouseChange}
                     data-testid="rma-disposition-warehouse"
                   >
-                    <option value="">Select warehouse</option>
+                    <option value="">{T("Select warehouse")}</option>
                     {warehouses.map((w) => (
                       <option key={w.warehouse_id} value={w.warehouse_id}>
                         {w.warehouse_code} - {w.warehouse_name}
@@ -365,16 +365,16 @@ export default function RMA() {
                 </div>
                 <div className="form-group" ref={binRef} style={{ position: 'relative' }}>
                   <label>
-                    Bin{' '}
+                    {T("Bin")}{' '}
                     {binSearching && (
                       <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                        (searching...)
+                        {T("(searching...)")}
                       </span>
                     )}
                   </label>
                   <input
                     className="form-input mono"
-                    placeholder="Type bin code to search"
+                    placeholder={T("Type bin code to search")}
                     value={binSearch}
                     data-testid="rma-disposition-bin"
                     onChange={(e) => { setBinSearch(e.target.value); setDispBinId(''); setBinOpen(true); }}
@@ -397,7 +397,7 @@ export default function RMA() {
                   )}
                   {binOpen && !binSearching && binSearch.trim().length >= 1 && !dispBinId && binResults.length === 0 && (
                     <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                      No bins match "{binSearch.trim()}" in this warehouse.
+                      {T("No bins match \"")}{binSearch.trim()}{T("\" in this warehouse.")}
                     </div>
                   )}
                 </div>
@@ -406,13 +406,13 @@ export default function RMA() {
           )}
 
           <section className="section" style={{ marginBottom: 0 }}>
-            <div className="section-title">Return Lines</div>
+            <div className="section-title">{T("Return Lines")}</div>
             {!canReceive && (
               <p style={{
                 fontSize: 12, color: 'var(--text-secondary)',
                 marginBottom: 8, fontStyle: 'italic',
               }}>
-                RMA status is {detail.status}; receiving is closed.
+                {T("RMA status is")} {TStatus(detail.status)}{T("; receiving is closed.")}
               </p>
             )}
             {lines.length > 0 ? (
@@ -420,13 +420,13 @@ export default function RMA() {
                 <thead>
                   <tr>
                     <th>SKU</th>
-                    <th>Item</th>
-                    <th style={{ textAlign: 'right' }}>To Return</th>
-                    <th style={{ textAlign: 'right' }}>Received</th>
-                    <th style={{ textAlign: 'right' }}>Remaining</th>
+                    <th>{T("Item")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("To Return")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Received")}</th>
+                    <th style={{ textAlign: 'end' }}>{T("Remaining")}</th>
                     {canReceive && (
                       <>
-                        <th style={{ width: 90, textAlign: 'right' }}>Qty</th>
+                        <th style={{ width: 90, textAlign: 'end' }}>{T("Qty")}</th>
                         <th style={{ width: 110 }}></th>
                       </>
                     )}
@@ -442,20 +442,20 @@ export default function RMA() {
                       <tr key={l.so_line_id}>
                         <td className="mono">{l.sku}</td>
                         <td style={{ color: 'var(--text-secondary)' }}>{l.item_name}</td>
-                        <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_ordered}</td>
-                        <td className="mono" style={{ textAlign: 'right' }}>{l.quantity_received}</td>
+                        <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_ordered}</td>
+                        <td className="mono" style={{ textAlign: 'end' }}>{l.quantity_received}</td>
                         <td className="mono" style={{
-                          textAlign: 'right',
+                          textAlign: 'end',
                           color: remaining > 0 ? 'var(--copper)' : 'var(--text-secondary)',
                           fontWeight: remaining > 0 ? 600 : 400,
                         }}>{remaining}</td>
                         {canReceive && (
                           <>
-                            <td style={{ textAlign: 'right' }}>
+                            <td style={{ textAlign: 'end' }}>
                               <input
                                 type="number" min={1} max={remaining}
                                 className="form-input mono"
-                                style={{ width: 76, textAlign: 'right', padding: '4px 8px' }}
+                                style={{ width: 76, textAlign: 'end', padding: '4px 8px' }}
                                 value={draft.qty ?? ''}
                                 disabled={!lineReceivable || draft.saving}
                                 placeholder={lineReceivable ? '0' : ''}
@@ -463,14 +463,14 @@ export default function RMA() {
                                 onChange={(e) => updateDraft(l.item_id, { qty: e.target.value })}
                               />
                             </td>
-                            <td style={{ textAlign: 'right' }}>
+                            <td style={{ textAlign: 'end' }}>
                               <button
                                 className="btn btn-sm btn-primary"
                                 disabled={!lineReceivable || draft.saving}
                                 data-testid={`rma-receive-${l.sku}`}
                                 onClick={() => receiveLine(l)}
                               >
-                                {draft.saving ? 'Receiving...' : 'Receive'}
+                                {draft.saving ? T("Receiving...") : T("Receive")}
                               </button>
                             </td>
                           </>
@@ -490,7 +490,7 @@ export default function RMA() {
                 </tbody>
               </table>
             ) : (
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No return lines</p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("No return lines")}</p>
             )}
           </section>
         </Modal>
@@ -498,12 +498,12 @@ export default function RMA() {
 
       {confirmVoid && detail && (
         <Modal
-          title="Delete RMA?"
+          title={T("Delete RMA?")}
           onClose={() => { if (!voiding) setConfirmVoid(false); }}
           footer={
             <>
               <button className="btn" onClick={() => setConfirmVoid(false)} disabled={voiding}>
-                Cancel
+                {T("Cancel")}
               </button>
               <button
                 className="btn btn-danger"
@@ -511,16 +511,13 @@ export default function RMA() {
                 disabled={voiding}
                 data-testid="rma-void-confirm"
               >
-                {voiding ? 'Deleting...' : 'Delete RMA'}
+                {voiding ? T("Deleting...") : T("Delete RMA")}
               </button>
             </>
           }
         >
           <p style={{ marginTop: 0 }}>
-            Remove RMA <span className="mono">{detail.so_number}</span> from the RMA
-            list? It is hidden rather than erased (an admin can restore it), and
-            only an un-received return can be deleted -- received goods or a linked
-            refund will block it.
+            {T("Remove RMA")} <span className="mono">{detail.so_number}</span> {T("from the RMA list? It is hidden rather than erased (an admin can restore it), and only an un-received return can be deleted -- received goods or a linked refund will block it.")}
           </p>
           {voidError && (
             <div className="form-error" data-testid="rma-void-error" style={{ marginTop: 8 }}>

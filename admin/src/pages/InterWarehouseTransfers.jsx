@@ -1,3 +1,5 @@
+import { formatDateTime } from '../utils/date.js';
+import { T, TF, TStatus, TMsg } from '../i18n.js';
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
@@ -184,12 +186,12 @@ export default function InterWarehouseTransfers() {
     setSuccess('');
 
     if (!form.source_warehouse_id || !form.source_bin_id || !form.destination_warehouse_id || !form.destination_bin_id || !form.item_id || !form.quantity) {
-      setError('All fields are required.');
+      setError(T("All fields are required."));
       return;
     }
 
     if (Number(form.quantity) < 1) {
-      setError('Quantity must be at least 1.');
+      setError(T("Quantity must be at least 1."));
       return;
     }
 
@@ -214,50 +216,50 @@ export default function InterWarehouseTransfers() {
         loadTransfers();
       } else {
         const data = await res.json().catch(() => null);
-        setError(data?.error || `Transfer failed (${res.status}).`);
+        setError(TMsg(data?.error) || TF("Transfer failed ({}).", res.status));
       }
     } catch (err) {
-      setError('Network error. Please try again.');
+      setError(T("Network error. Please try again."));
     } finally {
       setSubmitting(false);
     }
   }
 
-  function formatDate(dateStr) {
+  function fmtDate(dateStr) {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleString();
+    return formatDateTime(dateStr);
   }
 
   function statusTag(status) {
     const cls = status === 'completed' ? 'tag tag-success' : 'tag tag-info';
-    return <span className={cls}>{status}</span>;
+    return <span className={cls}>{TStatus(status)}</span>;
   }
 
   return (
     <div>
-      <PageHeader title="Inter-Warehouse Transfers" />
+      <PageHeader title={T("Inter-Warehouse Transfers")} />
 
       <div className="settings-section">
-        <h3>Create Transfer</h3>
-        {error && <div className="form-error" style={{ color: '#c0392b', marginBottom: 12 }}>{error}</div>}
-        {success && <div className="form-success" style={{ color: '#27ae60', marginBottom: 12 }}>{success}</div>}
+        <h3>{T("Create Transfer")}</h3>
+        {error && <div className="form-error" style={{ color: '#c0392b', marginBottom: 12 }}>{TMsg(error)}</div>}
+        {success && <div className="form-success" style={{ color: '#27ae60', marginBottom: 12 }}>{TMsg(success)}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
             <div className="form-group">
-              <label>Source Warehouse</label>
+              <label>{T("Source Warehouse")}</label>
               <select className="form-select" value={form.source_warehouse_id} onChange={(e) => updateField('source_warehouse_id', e.target.value)}>
-                <option value="">Select warehouse...</option>
+                <option value="">{T("Select warehouse...")}</option>
                 {warehouses.map((w) => (
                   <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name} ({w.warehouse_code})</option>
                 ))}
               </select>
             </div>
             <div className="form-group" ref={sourceBinRef} style={{ position: 'relative' }}>
-              <label>Source Bin {sourceBinQuery.searching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>{T("Source Bin")} {sourceBinQuery.searching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{T("(searching...)")}</span>}</label>
               <input
                 className="form-input mono"
-                placeholder={form.source_warehouse_id ? 'Type bin code to search' : 'Pick warehouse first'}
+                placeholder={form.source_warehouse_id ? T("Type bin code to search") : T("Pick warehouse first")}
                 value={sourceBinSearch}
                 onChange={(e) => { setSourceBinSearch(e.target.value); updateField('source_bin_id', ''); setSourceBinOpen(true); }}
                 onFocus={() => setSourceBinOpen(true)}
@@ -275,7 +277,7 @@ export default function InterWarehouseTransfers() {
               )}
               {sourceBinOpen && !sourceBinQuery.searching && sourceBinSearch.trim().length >= 1 && !form.source_bin_id && sourceBinQuery.results.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No bins match "{sourceBinSearch.trim()}" in this warehouse.
+                  {T("No bins match \"")}{sourceBinSearch.trim()}{T("\" in this warehouse.")}
                 </div>
               )}
             </div>
@@ -283,19 +285,19 @@ export default function InterWarehouseTransfers() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Destination Warehouse</label>
+              <label>{T("Destination Warehouse")}</label>
               <select className="form-select" value={form.destination_warehouse_id} onChange={(e) => updateField('destination_warehouse_id', e.target.value)}>
-                <option value="">Select warehouse...</option>
+                <option value="">{T("Select warehouse...")}</option>
                 {warehouses.map((w) => (
                   <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name} ({w.warehouse_code})</option>
                 ))}
               </select>
             </div>
             <div className="form-group" ref={destBinRef} style={{ position: 'relative' }}>
-              <label>Destination Bin {destBinQuery.searching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>{T("Destination Bin")} {destBinQuery.searching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{T("(searching...)")}</span>}</label>
               <input
                 className="form-input mono"
-                placeholder={form.destination_warehouse_id ? 'Type bin code to search' : 'Pick warehouse first'}
+                placeholder={form.destination_warehouse_id ? T("Type bin code to search") : T("Pick warehouse first")}
                 value={destBinSearch}
                 onChange={(e) => { setDestBinSearch(e.target.value); updateField('destination_bin_id', ''); setDestBinOpen(true); }}
                 onFocus={() => setDestBinOpen(true)}
@@ -313,7 +315,7 @@ export default function InterWarehouseTransfers() {
               )}
               {destBinOpen && !destBinQuery.searching && destBinSearch.trim().length >= 1 && !form.destination_bin_id && destBinQuery.results.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No bins match "{destBinSearch.trim()}" in this warehouse.
+                  {T("No bins match \"")}{destBinSearch.trim()}{T("\" in this warehouse.")}
                 </div>
               )}
             </div>
@@ -321,10 +323,10 @@ export default function InterWarehouseTransfers() {
 
           <div className="form-row">
             <div className="form-group" ref={itemRef} style={{ position: 'relative' }}>
-              <label>Item {itemSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>{T("Item")} {itemSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{T("(searching...)")}</span>}</label>
               <input
                 className="form-input"
-                placeholder="Type SKU or item name (min 2 chars)"
+                placeholder={T("Type SKU or item name (min 2 chars)")}
                 value={itemSearch}
                 onChange={(e) => { setItemSearch(e.target.value); updateField('item_id', ''); setItemOpen(true); }}
                 onFocus={() => setItemOpen(true)}
@@ -341,40 +343,40 @@ export default function InterWarehouseTransfers() {
               )}
               {itemOpen && !itemSearching && itemSearch.trim().length >= 2 && !form.item_id && itemResults.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No items match "{itemSearch.trim()}".
+                  {T("No items match \"")}{itemSearch.trim()}".
                 </div>
               )}
             </div>
             <div className="form-group">
-              <label>Quantity</label>
-              <input className="form-input" type="number" min="1" value={form.quantity} onChange={(e) => updateField('quantity', e.target.value)} placeholder="Qty" />
+              <label>{T("Quantity")}</label>
+              <input className="form-input" type="number" min="1" value={form.quantity} onChange={(e) => updateField('quantity', e.target.value)} placeholder={T("Qty")} />
             </div>
           </div>
 
           <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Submitting...' : 'Create Transfer'}
+            {submitting ? T("Submitting...") : T("Create Transfer")}
           </button>
         </form>
       </div>
 
       <div className="settings-section" style={{ marginTop: 24 }}>
-        <h3>Recent Transfers</h3>
+        <h3>{T("Recent Transfers")}</h3>
         <div className="data-table-wrapper">
           <table className="data-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Status</th>
-                <th>Created</th>
+                <th>{T("Item")}</th>
+                <th>{T("Qty")}</th>
+                <th>{T("From")}</th>
+                <th>{T("To")}</th>
+                <th>{T("Status")}</th>
+                <th>{T("Created")}</th>
               </tr>
             </thead>
             <tbody>
               {transfers.length === 0 && (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: '#999' }}>No transfers found</td></tr>
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: '#999' }}>{T("No transfers found")}</td></tr>
               )}
               {transfers.map((t) => (
                 <tr key={t.transfer_id || t.id}>
@@ -384,7 +386,7 @@ export default function InterWarehouseTransfers() {
                   <td>{t.from_warehouse_name || t.from_warehouse_code || t.from_warehouse_id} / {t.from_bin_code || t.from_bin_id}</td>
                   <td>{t.to_warehouse_name || t.to_warehouse_code || t.to_warehouse_id} / {t.to_bin_code || t.to_bin_id}</td>
                   <td>{statusTag(t.status || 'completed')}</td>
-                  <td style={{ fontFamily: 'monospace' }}>{formatDate(t.transferred_at || t.created_at)}</td>
+                  <td style={{ fontFamily: 'monospace' }}>{fmtDate(t.transferred_at || t.created_at)}</td>
                 </tr>
               ))}
             </tbody>

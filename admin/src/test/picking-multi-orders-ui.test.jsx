@@ -13,6 +13,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { T } from '../i18n.js';
 
 const apiGetMock = vi.fn();
 vi.mock('../api.js', () => ({
@@ -27,6 +28,7 @@ vi.mock('../warehouse.jsx', () => ({
 
 import PickingTickets from '../pages/PickingTickets.jsx';
 import { TicketDocument } from '../pages/PickingTicketPrint.jsx';
+import { en } from './enText.js';
 
 const json = (body, status = 200) => Promise.resolve({
   ok: status >= 200 && status < 300,
@@ -74,27 +76,27 @@ function renderPage() {
 describe('PickingTickets Multi-Orders toggle', () => {
   it('shows the full queue by default (toggle off)', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-1001')).toBeInTheDocument());
-    expect(screen.getByText('SO-1002')).toBeInTheDocument();
-    expect(screen.getByText('SO-1003')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(en('SO-1001'))).toBeInTheDocument());
+    expect(screen.getByText(en('SO-1002'))).toBeInTheDocument();
+    expect(screen.getByText(en('SO-1003'))).toBeInTheDocument();
     // No Group column in the default view.
-    expect(screen.queryByRole('columnheader', { name: 'Group' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: en('Group') })).toBeNull();
   });
 
   it('filters to only same-address groups and labels the cluster when toggled on', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-1001')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en('SO-1001'))).toBeInTheDocument());
 
-    fireEvent.click(screen.getByLabelText('Multi-Orders'));
+    fireEvent.click(screen.getByLabelText(en('Multi-Orders')));
 
     // The 2-order Denver group stays; the lone SO-1003 drops out.
-    await waitFor(() => expect(screen.queryByText('SO-1003')).toBeNull());
-    expect(screen.getByText('SO-1001')).toBeInTheDocument();
-    expect(screen.getByText('SO-1002')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(en('SO-1003'))).toBeNull());
+    expect(screen.getByText(en('SO-1001'))).toBeInTheDocument();
+    expect(screen.getByText(en('SO-1002'))).toBeInTheDocument();
 
     // Group column appears and labels the cluster #1 with its size (2).
-    expect(screen.getByRole('columnheader', { name: 'Group' })).toBeInTheDocument();
-    expect(screen.getAllByText('#1 (2)')).toHaveLength(2);
+    expect(screen.getByRole('columnheader', { name: en('Group') })).toBeInTheDocument();
+    expect(screen.getAllByText(en('#1 (2)'))).toHaveLength(2);
   });
 
   it('does NOT group two different customers at the same address', async () => {
@@ -111,28 +113,28 @@ describe('PickingTickets Multi-Orders toggle', () => {
       return json({});
     });
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-1001')).toBeInTheDocument());
-    fireEvent.click(screen.getByLabelText('Multi-Orders'));
+    await waitFor(() => expect(screen.getByText(en('SO-1001'))).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText(en('Multi-Orders')));
     // Same street address, different recipients: never a combine group.
     await waitFor(() =>
-      expect(screen.getByText('No multi-order groups in this queue')).toBeInTheDocument(),
+      expect(screen.getByText(en('No multi-order groups in this queue'))).toBeInTheDocument(),
     );
   });
 
   it('passes combine=1 to the print tab only from the Multi-Orders view', async () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-1001')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en('SO-1001'))).toBeInTheDocument());
 
     // Default view: plain Print All, no combine flag.
-    fireEvent.click(screen.getByRole('button', { name: /Print All/ }));
+    fireEvent.click(screen.getByRole('button', { name: en(/Print All/) }));
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(openSpy.mock.calls[0][0]).not.toContain('combine=1');
 
     // Multi-Orders view: the print tab is told banners were requested.
-    fireEvent.click(screen.getByLabelText('Multi-Orders'));
-    await waitFor(() => expect(screen.queryByText('SO-1003')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: /Print All/ }));
+    fireEvent.click(screen.getByLabelText(en('Multi-Orders')));
+    await waitFor(() => expect(screen.queryByText(en('SO-1003'))).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: en(/Print All/) }));
     expect(openSpy).toHaveBeenCalledTimes(2);
     const multiUrl = openSpy.mock.calls[1][0];
     expect(multiUrl).toContain('combine=1');
@@ -148,10 +150,10 @@ describe('PickingTickets Multi-Orders toggle', () => {
       return json({});
     });
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-1003')).toBeInTheDocument());
-    fireEvent.click(screen.getByLabelText('Multi-Orders'));
+    await waitFor(() => expect(screen.getByText(en('SO-1003'))).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText(en('Multi-Orders')));
     await waitFor(() =>
-      expect(screen.getByText('No multi-order groups in this queue')).toBeInTheDocument(),
+      expect(screen.getByText(en('No multi-order groups in this queue'))).toBeInTheDocument(),
     );
   });
 });
@@ -168,9 +170,9 @@ describe('TicketDocument combine banner', () => {
     const { container } = render(<TicketDocument so={so} lines={[]} combineWith={['SO-1002', 'SO-1003']} />);
     const banner = container.querySelector('.pt-combine');
     expect(banner).toBeTruthy();
-    expect(within(banner).getByText('SHIP WITH:')).toBeInTheDocument();
+    expect(within(banner).getByText(en('SHIP WITH:'))).toBeInTheDocument();
     expect(banner.textContent).toContain('SO-1002, SO-1003');
-    expect(banner.textContent).toContain('3 orders, one shipment');
+    expect(banner.textContent).toContain('3 ' + T('orders, one shipment)'));
   });
 
   it('renders no banner when there are no siblings (normal single ticket)', () => {

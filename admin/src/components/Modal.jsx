@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 // onBack is optional. When supplied, a back arrow renders in the header's
 // top-left and the title shifts right to make room. Used by the SO modal's
 // Related Records tab, where clicking a related record swaps the modal's
@@ -14,8 +15,8 @@ export default function Modal({ title, onClose, children, footer, size, onBack, 
               type="button"
               className="modal-back"
               onClick={onBack}
-              aria-label={backLabel ? `Back to ${backLabel}` : 'Back'}
-              title={backLabel ? `Back to ${backLabel}` : 'Back'}
+              aria-label={backLabel ? TF("Back to {}", backLabel) : T("Back")}
+              title={backLabel ? TF("Back to {}", backLabel) : T("Back")}
               data-testid="modal-back"
             >
               &#8592;

@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -5,9 +6,9 @@ import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
 
 const FILTER_OPTIONS = [
-  { label: 'Active', value: 'active' },
-  { label: 'Archived', value: 'archived' },
-  { label: 'All', value: 'all' },
+  { label: T("Active"), value: 'active' },
+  { label: T("Archived"), value: 'archived' },
+  { label: T("All"), value: 'all' },
 ];
 
 function formatApiError(data, fallback) {
@@ -115,19 +116,19 @@ export default function Vendors() {
   }
 
   const columns = [
-    { key: 'vendor_name', label: 'Vendor', sortable: true },
-    { key: 'contact_name', label: 'Contact', render: (r) => r.contact_name || '-' },
-    { key: 'email', label: 'Email', render: (r) => r.email || '-' },
-    { key: 'phone', label: 'Phone', mono: true, render: (r) => r.phone || '-' },
-    { key: 'is_active', label: 'Active', render: (r) => (r.is_active === false ? 'No' : 'Yes') },
+    { key: 'vendor_name', label: T("Vendor"), sortable: true },
+    { key: 'contact_name', label: T("Contact"), render: (r) => r.contact_name || '-' },
+    { key: 'email', label: T("Email"), render: (r) => r.email || '-' },
+    { key: 'phone', label: T("Phone"), mono: true, render: (r) => r.phone || '-' },
+    { key: 'is_active', label: T("Active"), render: (r) => (r.is_active === false ? T("No") : T("Yes")) },
     {
       key: 'actions', label: '', render: (r) => (
         <div style={{ display: 'flex', gap: 4 }}>
-          <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label="Edit" title="Edit">&#9998;</button>
+          <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label={T("Edit")} title={T("Edit")}>&#9998;</button>
           <button
             className="btn btn-sm btn-danger"
             onClick={(e) => { e.stopPropagation(); setDeleteTarget(r); setDeleteError(''); }}
-            aria-label="Delete" title="Delete (only when no items reference this vendor)"
+            aria-label={T("Delete")} title={T("Delete (only when no items reference this vendor)")}
           >&#128465;</button>
         </div>
       ),
@@ -136,14 +137,14 @@ export default function Vendors() {
 
   return (
     <div>
-      <PageHeader title="Vendors">
-        <button className="btn btn-primary" onClick={openCreate}>New Vendor</button>
+      <PageHeader title={T("Vendors")}>
+        <button className="btn btn-primary" onClick={openCreate}>{T("New Vendor")}</button>
       </PageHeader>
 
       <div className="filter-bar">
         <input
           className="form-input"
-          placeholder="Search by name, contact, email"
+          placeholder={T("Search by name, contact, email")}
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           style={{ maxWidth: 320 }}
@@ -164,25 +165,25 @@ export default function Vendors() {
         pagination={pagination}
         onPageChange={setPage}
         onRowClick={openEdit}
-        emptyMessage="No vendors found"
+        emptyMessage={T("No vendors found")}
       />
 
       {showModal && (
         <Modal
-          title={editId ? 'Edit Vendor' : 'New Vendor'}
+          title={editId ? T("Edit Vendor") : T("New Vendor")}
           onClose={() => setShowModal(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={save}>Save</button>
+              <button className="btn" onClick={() => setShowModal(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={save}>{T("Save")}</button>
             </>
           }
           size="wide"
         >
-          {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
+          {error && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(error)}</div>}
           <div className="form-row">
             <div className="form-group">
-              <label>Vendor Name</label>
+              <label>{T("Vendor Name")}</label>
               <input
                 className="form-input" autoFocus
                 value={form.vendor_name || ''}
@@ -190,7 +191,7 @@ export default function Vendors() {
               />
             </div>
             <div className="form-group">
-              <label>Contact Name</label>
+              <label>{T("Contact Name")}</label>
               <input
                 className="form-input"
                 value={form.contact_name || ''}
@@ -200,7 +201,7 @@ export default function Vendors() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Email</label>
+              <label>{T("Email")}</label>
               <input
                 className="form-input" type="email"
                 value={form.email || ''}
@@ -208,7 +209,7 @@ export default function Vendors() {
               />
             </div>
             <div className="form-group">
-              <label>Phone</label>
+              <label>{T("Phone")}</label>
               <input
                 className="form-input"
                 value={form.phone || ''}
@@ -217,7 +218,7 @@ export default function Vendors() {
             </div>
           </div>
           <div className="form-group">
-            <label>Billing Address</label>
+            <label>{T("Billing Address")}</label>
             <textarea
               className="form-input" rows={2}
               value={form.billing_address || ''}
@@ -225,7 +226,7 @@ export default function Vendors() {
             />
           </div>
           <div className="form-group">
-            <label>Remit-To Address</label>
+            <label>{T("Remit-To Address")}</label>
             <textarea
               className="form-input" rows={2}
               value={form.remit_to_address || ''}
@@ -234,7 +235,7 @@ export default function Vendors() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Tax ID</label>
+              <label>{T("Tax ID")}</label>
               <input
                 className="form-input"
                 value={form.tax_id || ''}
@@ -242,10 +243,10 @@ export default function Vendors() {
               />
             </div>
             <div className="form-group">
-              <label>Payment Terms</label>
+              <label>{T("Payment Terms")}</label>
               <input
                 className="form-input"
-                placeholder="e.g. Net 30"
+                placeholder={T("e.g. Net 30")}
                 value={form.payment_terms || ''}
                 onChange={(e) => setForm({ ...form, payment_terms: e.target.value })}
               />
@@ -258,7 +259,7 @@ export default function Vendors() {
                 checked={form.is_active !== false}
                 onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
               />
-              <span>Active (uncheck to hide from item / PO vendor pickers)</span>
+              <span>{T("Active (uncheck to hide from item / PO vendor pickers)")}</span>
             </label>
           </div>
         </Modal>
@@ -266,20 +267,18 @@ export default function Vendors() {
 
       {deleteTarget && (
         <Modal
-          title={`Delete vendor ${deleteTarget.vendor_name}?`}
+          title={TF("Delete vendor {}?", deleteTarget.vendor_name)}
           onClose={() => { setDeleteTarget(null); setDeleteError(''); }}
           footer={
             <>
-              <button className="btn" onClick={() => { setDeleteTarget(null); setDeleteError(''); }}>Cancel</button>
-              <button className="btn btn-danger" onClick={confirmDelete}>Delete</button>
+              <button className="btn" onClick={() => { setDeleteTarget(null); setDeleteError(''); }}>{T("Cancel")}</button>
+              <button className="btn btn-danger" onClick={confirmDelete}>{T("Delete")}</button>
             </>
           }
         >
           {deleteError && <div className="form-error" style={{ marginBottom: 12 }}>{deleteError}</div>}
           <p style={{ fontSize: 13 }}>
-            Permanently delete this vendor. The action is blocked when any item still
-            references this vendor; soft-archive via the Active checkbox in the edit form
-            for that case.
+            {T("Permanently delete this vendor. The action is blocked when any item still references this vendor; soft-archive via the Active checkbox in the edit form for that case.")}
           </p>
         </Modal>
       )}

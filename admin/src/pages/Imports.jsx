@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { useState, useRef } from 'react';
 import { api } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
@@ -47,11 +48,11 @@ function downloadTemplate(type) {
 }
 
 const IMPORT_TYPES = [
-  { value: 'items', label: 'Items', desc: 'Import products with SKU, UPC, weight, and initial quantity' },
-  { value: 'bins', label: 'Bins', desc: 'Import bin locations with zone, aisle, and type' },
-  { value: 'purchase-orders', label: 'Purchase Orders', desc: 'Import POs with vendor and line items' },
-  { value: 'sales-orders', label: 'Sales Orders', desc: 'Import SOs with customer and line items' },
-  { value: 'inventory-adjustments', label: 'Inventory Adjustments', desc: 'Bulk adjust on-hand quantities (auto-approved). Signed qty: positive adds, negative subtracts. Memo lands on the adjustment record.' },
+  { value: 'items', label: T("Items"), desc: T("Import products with SKU, UPC, weight, and initial quantity") },
+  { value: 'bins', label: T("Bins"), desc: T("Import bin locations with zone, aisle, and type") },
+  { value: 'purchase-orders', label: T("Purchase Orders"), desc: T("Import POs with vendor and line items") },
+  { value: 'sales-orders', label: T("Sales Orders"), desc: T("Import SOs with customer and line items") },
+  { value: 'inventory-adjustments', label: T("Inventory Adjustments"), desc: T("Bulk adjust on-hand quantities (auto-approved). Signed qty: positive adds, negative subtracts. Memo lands on the adjustment record.") },
 ];
 
 export default function Imports() {
@@ -100,10 +101,10 @@ export default function Imports() {
 
   return (
     <div>
-      <PageHeader title="Import" />
+      <PageHeader title={T("Import")} />
 
       <div className="settings-section">
-        <h3>Import Data</h3>
+        <h3>{T("Import Data")}</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
           {IMPORT_TYPES.map((t) => (
             <button
@@ -120,29 +121,29 @@ export default function Imports() {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
           <input ref={fileRef} type="file" accept=".csv,.json" style={{ fontSize: 13 }} />
           <button className="btn btn-primary" onClick={handleImport} disabled={importing}>
-            {importing ? 'Importing...' : 'Import'}
+            {importing ? T("Importing...") : T("Import")}
           </button>
           <button className="btn btn-sm" onClick={() => downloadTemplate(importType)} style={{ fontSize: 12 }}>
-            Download Template
+            {T("Download Template")}
           </button>
         </div>
       </div>
 
       {importResult && (
         <div className="settings-section">
-          <h3>Results</h3>
+          <h3>{T("Results")}</h3>
           <div className="import-results">
             {importResult.error ? (
               <div className="errors">{importResult.error}</div>
             ) : (
               <>
-                <div className="success">Imported: {importResult.imported ?? 0}</div>
+                <div className="success">{T("Imported:")} {importResult.imported ?? 0}</div>
                 {importResult.errors?.length > 0 && (
                   <div className="errors" style={{ marginTop: 4 }}>
-                    Errors: {importResult.errors.length}
+                    {T("Errors:")} {importResult.errors.length}
                     <ul style={{ margin: '4px 0 0 16px', fontSize: 12 }}>
                       {importResult.errors.slice(0, 20).map((err, i) => (
-                        <li key={i}>Row {err.row}: {err.error}</li>
+                        <li key={i}>{T("Row")} {err.row}: {err.error}</li>
                       ))}
                     </ul>
                   </div>

@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import TopBar from './TopBar.jsx';
@@ -54,24 +55,24 @@ export default function Layout() {
       </main>
       {permError && (
         <Modal
-          title="Permissions Error"
+          title={T("Permissions Error")}
           onClose={dismissPermError}
           footer={
             <button className="btn btn-primary" onClick={dismissPermError}>
-              OK
+              {T("OK")}
             </button>
           }
         >
           <p style={{ fontSize: 14, marginBottom: 12 }}>
-            You do not have permission to access this resource.
+            {T("You do not have permission to access this resource.")}
           </p>
           {permError.page_key && (
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 12 }}>
-              Page: <span className="mono">{permError.page_key}</span>
+              {T("Page:")} <span className="mono">{permError.page_key}</span>
             </p>
           )}
           <p style={{ fontSize: 13 }}>
-            Contact an administrator if you need access.
+            {T("Contact an administrator if you need access.")}
           </p>
         </Modal>
       )}

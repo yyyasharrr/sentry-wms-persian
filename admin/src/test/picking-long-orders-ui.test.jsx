@@ -27,6 +27,7 @@ vi.mock('../warehouse.jsx', () => ({
 }));
 
 import PickingTickets from '../pages/PickingTickets.jsx';
+import { en } from './enText.js';
 
 const json = (body, status = 200) => Promise.resolve({
   ok: status >= 200 && status < 300,
@@ -87,44 +88,44 @@ describe('PickingTickets Long Orders toggle', () => {
 
   it('shows the full queue by default (toggle off, no Items column)', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-2001')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en('SO-2001'))).toBeInTheDocument());
     ['SO-2002', 'SO-2003', 'SO-2004', 'SO-2005'].forEach((n) =>
       expect(screen.getByText(n)).toBeInTheDocument());
-    expect(screen.queryByRole('columnheader', { name: 'Items' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: en('Items') })).toBeNull();
   });
 
   it('keeps only 5+-line orders and shows the Items count when toggled on', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-2001')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en('SO-2001'))).toBeInTheDocument());
 
-    fireEvent.click(screen.getByLabelText('Long Orders'));
+    fireEvent.click(screen.getByLabelText(en('Long Orders')));
 
     // Long: SO-2001 (5), SO-2002 (5), SO-2005 (6) stay.
-    await waitFor(() => expect(screen.getByText('SO-2005')).toBeInTheDocument());
-    expect(screen.getByText('SO-2001')).toBeInTheDocument();
-    expect(screen.getByText('SO-2002')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(en('SO-2005'))).toBeInTheDocument());
+    expect(screen.getByText(en('SO-2001'))).toBeInTheDocument();
+    expect(screen.getByText(en('SO-2002'))).toBeInTheDocument();
     // The 4-line boundary order and the 1-line order drop out.
-    expect(screen.queryByText('SO-2003')).toBeNull();
-    expect(screen.queryByText('SO-2004')).toBeNull();
+    expect(screen.queryByText(en('SO-2003'))).toBeNull();
+    expect(screen.queryByText(en('SO-2004'))).toBeNull();
     // Items column appears and shows the counts.
-    expect(screen.getByRole('columnheader', { name: 'Items' })).toBeInTheDocument();
-    expect(screen.getByText('6')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: en('Items') })).toBeInTheDocument();
+    expect(screen.getByText(en('6'))).toBeInTheDocument();
   });
 
   it('composes with Multi-Orders (AND): only long orders that also share an address', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-2001')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(en('SO-2001'))).toBeInTheDocument());
 
-    fireEvent.click(screen.getByLabelText('Long Orders'));
-    fireEvent.click(screen.getByLabelText('Multi-Orders'));
+    fireEvent.click(screen.getByLabelText(en('Long Orders')));
+    fireEvent.click(screen.getByLabelText(en('Multi-Orders')));
 
     // Long AND same-address: only SO-2001 + SO-2002 (both 5 lines, address A).
-    await waitFor(() => expect(screen.queryByText('SO-2005')).toBeNull());
-    expect(screen.getByText('SO-2001')).toBeInTheDocument();
-    expect(screen.getByText('SO-2002')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(en('SO-2005'))).toBeNull());
+    expect(screen.getByText(en('SO-2001'))).toBeInTheDocument();
+    expect(screen.getByText(en('SO-2002'))).toBeInTheDocument();
     // Both the Group and Items columns are present in the combined view.
-    expect(screen.getByRole('columnheader', { name: 'Group' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Items' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: en('Group') })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: en('Items') })).toBeInTheDocument();
   });
 
   it('shows a long-specific empty-state when no order is long', async () => {
@@ -135,9 +136,9 @@ describe('PickingTickets Long Orders toggle', () => {
       return json({});
     });
     renderPage();
-    await waitFor(() => expect(screen.getByText('SO-2004')).toBeInTheDocument());
-    fireEvent.click(screen.getByLabelText('Long Orders'));
+    await waitFor(() => expect(screen.getByText(en('SO-2004'))).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText(en('Long Orders')));
     await waitFor(() =>
-      expect(screen.getByText('No long orders in this queue')).toBeInTheDocument());
+      expect(screen.getByText(en('No long orders in this queue'))).toBeInTheDocument());
   });
 });

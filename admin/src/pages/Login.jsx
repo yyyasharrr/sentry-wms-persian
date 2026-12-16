@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
@@ -39,13 +40,13 @@ export default function Login() {
       if (userData && userData.role !== 'ADMIN') {
         // V-045: the login() context function already called /auth/logout
         // to clear the cookies for non-admin users. Just surface the error.
-        setError('Not authorized, contact admin');
+        setError(T("Not authorized, contact admin"));
         setLoading(false);
         return;
       }
       navigate('/');
     } catch (err) {
-      setError(err.message === 'Not authorized' ? 'Not authorized, contact admin' : 'Wrong Username/Password');
+      setError(err.message === 'Not authorized' ? T("Not authorized, contact admin") : T("Wrong Username/Password"));
       setPassword('');
     } finally {
       setLoading(false);
@@ -67,7 +68,7 @@ export default function Login() {
             <line x1="19" y1="16" x2="23.5" y2="16" stroke="#FCF4E3" strokeWidth="1" opacity="0.4"/>
             <line x1="19" y1="20" x2="23.5" y2="20" stroke="#FCF4E3" strokeWidth="1" opacity="0.4"/>
           </svg>
-          Sentry WMS
+          {T("Sentry WMS")}
         </div>
         {flashMessage && (
           <div
@@ -85,10 +86,10 @@ export default function Login() {
             {flashMessage}
           </div>
         )}
-        {error && <div className="login-error">{error}</div>}
+        {error && <div className="login-error">{TMsg(error)}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Username</label>
+            <label>{T("Username")}</label>
             <input
               className="form-input"
               type="text"
@@ -98,7 +99,7 @@ export default function Login() {
             />
           </div>
           <div className="form-group">
-            <label>Password</label>
+            <label>{T("Password")}</label>
             <input
               className="form-input"
               type="password"
@@ -107,7 +108,7 @@ export default function Login() {
             />
           </div>
           <button className="btn btn-primary" type="submit" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? T("Signing in...") : T("Sign in")}
           </button>
         </form>
       </div>

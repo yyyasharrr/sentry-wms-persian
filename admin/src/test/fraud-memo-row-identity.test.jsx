@@ -39,6 +39,7 @@ vi.mock('../warehouse.jsx', () => ({
 }));
 
 import Fraud, { MemoCell } from '../pages/Fraud.jsx';
+import { en } from './enText.js';
 
 const json = (body, status = 200) => Promise.resolve({
   ok: status >= 200 && status < 300,
@@ -66,7 +67,7 @@ function memoFor(soNumber) {
 async function renderQueue(orders = ORDERS) {
   apiGetMock.mockImplementation(() => json({ sales_orders: orders }));
   render(<Fraud />);
-  await waitFor(() => expect(screen.getByText('SO-101')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(en('SO-101'))).toBeInTheDocument());
 }
 
 // Push the named order to the queue and let the list settle.

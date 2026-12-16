@@ -1,3 +1,4 @@
+import { T, TF, TStatus } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -84,19 +85,19 @@ export default function SalesOrders() {
   }
 
   const columns = [
-    { key: 'so_number', label: 'SO Number', mono: true },
-    { key: 'customer_name', label: 'Customer' },
-    { key: 'ship_by_date', label: 'Ship By', mono: true, render: (r) => r.ship_by_date ? formatDateOnly(r.ship_by_date) : '-' },
-    { key: 'status', label: 'Status', render: (r) => <StatusTag status={r.status} /> },
-    { key: 'created_at', label: 'Created', render: (r) => r.created_at ? new Date(r.created_at).toLocaleDateString() : '-' },
+    { key: 'so_number', label: T("SO Number"), mono: true },
+    { key: 'customer_name', label: T("Customer") },
+    { key: 'ship_by_date', label: T("Ship By"), mono: true, render: (r) => r.ship_by_date ? formatDateOnly(r.ship_by_date) : '-' },
+    { key: 'status', label: T("Status"), render: (r) => <StatusTag status={r.status} /> },
+    { key: 'created_at', label: T("Created"), render: (r) => r.created_at ? formatDate(r.created_at) : '-' },
     { key: 'actions', label: '', render: (r) => (
-      <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label="Edit" title="Edit">&#9998;</button>
+      <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label={T("Edit")} title={T("Edit")}>&#9998;</button>
     )},
   ];
 
   return (
     <div>
-      <PageHeader title="Sales Orders" />
+      <PageHeader title={T("Sales Orders")} />
       {successBanner && (
         <div
           role="status"
@@ -115,14 +116,14 @@ export default function SalesOrders() {
       )}
 
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Status:</label>
+        <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("Status:")}</label>
         <select className="form-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} style={{ width: 160 }}>
-          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s === 'All' ? T('All') : TStatus(s)}</option>)}
         </select>
         <input
           className="form-input"
           style={{ maxWidth: 320 }}
-          placeholder="Search by SO number or customer"
+          placeholder={T("Search by SO number or customer")}
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
         />
@@ -136,7 +137,7 @@ export default function SalesOrders() {
         onPageChange={setPage}
         onRowClick={openView}
         clickColumn="so_number"
-        emptyMessage="No sales orders found"
+        emptyMessage={T("No sales orders found")}
       />
 
       <SalesOrderModal

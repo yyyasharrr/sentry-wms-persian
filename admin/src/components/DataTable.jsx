@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 function sanitizeCsvValue(val) {
   if (typeof val !== 'string') return val ?? '';
   const escaped = `"${val.replace(/"/g, '""')}"`;
@@ -92,7 +93,7 @@ export default function DataTable({
   onPageChange,
   onRowClick,
   clickColumn,
-  emptyMessage = 'No records found',
+  emptyMessage = T("No records found"),
   sortKey,
   sortDir,
   onSort,
@@ -132,7 +133,7 @@ export default function DataTable({
                 >
                   {col.label}
                   {isActive && (
-                    <span style={{ marginLeft: 4, fontSize: 10 }}>
+                    <span style={{ marginInlineStart: 4, fontSize: 10 }}>
                       {sortDir === 'asc' ? '\u25B2' : '\u25BC'}
                     </span>
                   )}
@@ -186,25 +187,25 @@ export default function DataTable({
       {pagination && (
         <div className="pagination">
           <span>
-            Page {pagination.page} of {pagination.pages} ({pagination.total} total)
+            {T("Page")} {pagination.page} {T("of")} {pagination.pages} ({pagination.total} {T("total)")}
           </span>
           <div className="pagination-buttons">
-            <button className="btn-sm btn" onClick={exportCSV} style={{ marginRight: 8 }}>
-              Export CSV
+            <button className="btn-sm btn" onClick={exportCSV} style={{ marginInlineEnd: 8 }}>
+              {T("Export CSV")}
             </button>
             <button
               className="pagination-btn"
               disabled={pagination.page <= 1}
               onClick={() => onPageChange(pagination.page - 1)}
             >
-              Prev
+              {T("Prev")}
             </button>
             <button
               className="pagination-btn"
               disabled={pagination.page >= pagination.pages}
               onClick={() => onPageChange(pagination.page + 1)}
             >
-              Next
+              {T("Next")}
             </button>
           </div>
         </div>

@@ -19,6 +19,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import DataTable from '../components/DataTable.jsx';
+import { en } from './enText.js';
 
 const COLUMNS = [
   { key: 'so_number', label: 'SO Number', mono: true },
@@ -50,7 +51,7 @@ describe('DataTable row click (item 4)', () => {
       render(<DataTable columns={COLUMNS} data={DATA}
         onRowClick={onRowClick} clickColumn="so_number" />);
 
-      fireEvent.click(screen.getByText('SO-1'));
+      fireEvent.click(screen.getByText(en('SO-1')));
       expect(onRowClick).toHaveBeenCalledTimes(1);
       expect(onRowClick).toHaveBeenCalledWith(DATA[0]);
     });
@@ -60,7 +61,7 @@ describe('DataTable row click (item 4)', () => {
       render(<DataTable columns={COLUMNS} data={DATA}
         onRowClick={onRowClick} clickColumn="so_number" />);
 
-      fireEvent.click(screen.getByText('Ada Lovelace'));
+      fireEvent.click(screen.getByText(en('Ada Lovelace')));
       expect(onRowClick).not.toHaveBeenCalled();
     });
 
@@ -68,8 +69,8 @@ describe('DataTable row click (item 4)', () => {
       render(<DataTable columns={COLUMNS} data={DATA}
         onRowClick={vi.fn()} clickColumn="so_number" />);
 
-      expect(screen.getByText('SO-1').className).toContain('cell-clickable');
-      expect(screen.getByText('Ada Lovelace').className).not.toContain('cell-clickable');
+      expect(screen.getByText(en('SO-1')).className).toContain('cell-clickable');
+      expect(screen.getByText(en('Ada Lovelace')).className).not.toContain('cell-clickable');
     });
 
     it('does not mark the whole row clickable', () => {
@@ -84,7 +85,7 @@ describe('DataTable row click (item 4)', () => {
         onRowClick={onRowClick} clickColumn="so_number" />);
 
       setSelection('SO-1');
-      fireEvent.click(screen.getByText('SO-1'));
+      fireEvent.click(screen.getByText(en('SO-1')));
       expect(onRowClick).not.toHaveBeenCalled();
     });
   });
@@ -94,7 +95,7 @@ describe('DataTable row click (item 4)', () => {
       const onRowClick = vi.fn();
       render(<DataTable columns={COLUMNS} data={DATA} onRowClick={onRowClick} />);
 
-      fireEvent.click(screen.getByText('Ada Lovelace'));
+      fireEvent.click(screen.getByText(en('Ada Lovelace')));
       expect(onRowClick).toHaveBeenCalledWith(DATA[0]);
     });
 
@@ -109,7 +110,7 @@ describe('DataTable row click (item 4)', () => {
       render(<DataTable columns={COLUMNS} data={DATA} onRowClick={onRowClick} />);
 
       setSelection('SO-1');
-      fireEvent.click(screen.getByText('SO-1'));
+      fireEvent.click(screen.getByText(en('SO-1')));
       expect(onRowClick).not.toHaveBeenCalled();
     });
 
@@ -120,7 +121,7 @@ describe('DataTable row click (item 4)', () => {
       render(<DataTable columns={COLUMNS} data={DATA} onRowClick={onRowClick} />);
 
       setSelection('   ');
-      fireEvent.click(screen.getByText('SO-1'));
+      fireEvent.click(screen.getByText(en('SO-1')));
       expect(onRowClick).toHaveBeenCalledTimes(1);
     });
   });

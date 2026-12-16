@@ -24,6 +24,7 @@ vi.mock('../auth.jsx', () => ({
 }));
 
 import Dashboard from '../pages/Dashboard.jsx';
+import { en } from './enText.js';
 
 const json = (body, status = 200) => Promise.resolve({
   ok: status >= 200 && status < 300,
@@ -70,7 +71,7 @@ function wire() {
 
 async function openLocalPickupTab() {
   const view = render(<MemoryRouter><Dashboard /></MemoryRouter>);
-  fireEvent.click(await view.findByText('Local Pickup'));
+  fireEvent.click(await view.findByText(en('Local Pickup')));
   return view;
 }
 
@@ -83,9 +84,9 @@ describe('Dashboard Local Pickup tab', () => {
 
   it('lists local pickup orders via the server-side local_pickup filter', async () => {
     const { findByText } = await openLocalPickupTab();
-    await findByText('SO-PICK-1');
-    await findByText('Neal Hoffberg');
-    await findByText('SO-OPEN-1');
+    await findByText(en('SO-PICK-1'));
+    await findByText(en('Neal Hoffberg'));
+    await findByText(en('SO-OPEN-1'));
     expect(apiGetMock).toHaveBeenCalledWith(
       expect.stringContaining('local_pickup=true'),
       expect.anything(),
@@ -94,8 +95,8 @@ describe('Dashboard Local Pickup tab', () => {
 
   it('passes the status filter through to the request', async () => {
     const { findByText, getByDisplayValue } = await openLocalPickupTab();
-    await findByText('SO-PICK-1');
-    fireEvent.change(getByDisplayValue('All statuses'), { target: { value: 'PICKED' } });
+    await findByText(en('SO-PICK-1'));
+    fireEvent.change(getByDisplayValue(/All statuses|همه وضعیت‌ها/), { target: { value: 'PICKED' } });
     await waitFor(() => {
       expect(apiGetMock).toHaveBeenCalledWith(
         expect.stringContaining('status=PICKED'),
@@ -106,8 +107,8 @@ describe('Dashboard Local Pickup tab', () => {
 
   it('sends OPEN,PICKED when the operator picks the Open + Picked view', async () => {
     const { findByText, getByDisplayValue } = await openLocalPickupTab();
-    await findByText('SO-PICK-1');
-    fireEvent.change(getByDisplayValue('All statuses'), { target: { value: 'OPEN,PICKED' } });
+    await findByText(en('SO-PICK-1'));
+    fireEvent.change(getByDisplayValue(/All statuses|همه وضعیت‌ها/), { target: { value: 'OPEN,PICKED' } });
     await waitFor(() => {
       expect(apiGetMock).toHaveBeenCalledWith(
         // comma is percent-encoded by URLSearchParams
@@ -119,10 +120,10 @@ describe('Dashboard Local Pickup tab', () => {
 
   it('confirms in a JSX modal (not window.confirm) then ships a PICKED order', async () => {
     const { findByText, getAllByText } = await openLocalPickupTab();
-    await findByText('SO-PICK-1');
-    fireEvent.click(getAllByText('Picked Up?')[0]);  // first row = PICKED
+    await findByText(en('SO-PICK-1'));
+    fireEvent.click(getAllByText(en('Picked Up?'))[0]);  // first row = PICKED
     // A JSX confirm modal appears; nothing ships until it is confirmed.
-    const confirmBtn = await findByText('Yes, mark picked up');
+    const confirmBtn = await findByText(en('Yes, mark picked up'));
     expect(apiPutMock).not.toHaveBeenCalled();
     fireEvent.click(confirmBtn);
     await waitFor(() => {
@@ -136,9 +137,9 @@ describe('Dashboard Local Pickup tab', () => {
 
   it('shows a loud modal (no silent no-op) when an OPEN order cannot be picked up', async () => {
     const { findByText, getAllByText } = await openLocalPickupTab();
-    await findByText('SO-OPEN-1');
-    fireEvent.click(getAllByText('Picked Up?')[1]);  // second row = OPEN
-    await findByText('Not ready for pickup');
+    await findByText(en('SO-OPEN-1'));
+    fireEvent.click(getAllByText(en('Picked Up?'))[1]);  // second row = OPEN
+    await findByText(en('Not ready for pickup'));
     expect(apiPutMock).not.toHaveBeenCalled();
   });
 
@@ -146,43 +147,43 @@ describe('Dashboard Local Pickup tab', () => {
   // on an order without leaving the pickup queue.
   it('opens the shared order modal from the order number', async () => {
     const { findByText, queryByText } = await openLocalPickupTab();
-    fireEvent.click(await findByText('SO-PICK-1'));
-    await waitFor(() => expect(queryByText('Order Summary')).toBeTruthy());
+    fireEvent.click(await findByText(en('SO-PICK-1')));
+    await waitFor(() => expect(queryByText(en('Order Summary'))).toBeTruthy());
     // Read-only: the edit form's Save is not reachable from here.
-    expect(queryByText('Save')).toBeNull();
+    expect(queryByText(en('Save'))).toBeNull();
   });
 
   it('does not open the order when a non-link cell is clicked', async () => {
     // The order number is the only click target, so selecting text in
     // another cell to copy it cannot open anything (item 4).
     const { findByText, queryByText } = await openLocalPickupTab();
-    fireEvent.click(await findByText('Neal Hoffberg'));
+    fireEvent.click(await findByText(en('Neal Hoffberg')));
     // Give the modal every chance to open before asserting it did not.
     await act(async () => { await Promise.resolve(); });
-    expect(queryByText('Order Summary')).toBeNull();
-    expect(await findByText('SO-PICK-1')).toBeTruthy();
+    expect(queryByText(en('Order Summary'))).toBeNull();
+    expect(await findByText(en('SO-PICK-1'))).toBeTruthy();
   });
 
   it('closing the order modal leaves the pickup queue in place', async () => {
     const { findByText, queryByText } = await openLocalPickupTab();
-    fireEvent.click(await findByText('SO-PICK-1'));
-    await waitFor(() => expect(queryByText('Order Summary')).toBeTruthy());
+    fireEvent.click(await findByText(en('SO-PICK-1')));
+    await waitFor(() => expect(queryByText(en('Order Summary'))).toBeTruthy());
 
-    fireEvent.click(await findByText('Close'));
+    fireEvent.click(await findByText(en('Close')));
 
-    await waitFor(() => expect(queryByText('Order Summary')).toBeNull());
-    expect(queryByText('SO-PICK-1')).toBeTruthy();
-    expect(queryByText('SO-OPEN-1')).toBeTruthy();
+    await waitFor(() => expect(queryByText(en('Order Summary'))).toBeNull());
+    expect(queryByText(en('SO-PICK-1'))).toBeTruthy();
+    expect(queryByText(en('SO-OPEN-1'))).toBeTruthy();
   });
 
   it('the narrow pickup Edit form is unchanged and still reachable', async () => {
     // Deliberately NOT swapped for the shared edit surface: partial-fulfill
     // and admin-pick do not belong on a pickup counter screen.
     const { findByText, getAllByText, queryByText } = await openLocalPickupTab();
-    await findByText('SO-PICK-1');
-    fireEvent.click(getAllByText('Edit')[0]);
-    await waitFor(() => expect(queryByText('Customer name')).toBeTruthy());
-    expect(queryByText('Partially Fulfill')).toBeNull();
-    expect(queryByText('Admin Pick')).toBeNull();
+    await findByText(en('SO-PICK-1'));
+    fireEvent.click(getAllByText(en('Edit'))[0]);
+    await waitFor(() => expect(queryByText(en('Customer name'))).toBeTruthy());
+    expect(queryByText(en('Partially Fulfill'))).toBeNull();
+    expect(queryByText(en('Admin Pick'))).toBeNull();
   });
 });

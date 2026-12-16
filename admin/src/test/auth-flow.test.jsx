@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth.jsx';
 import { WarehouseProvider } from '../warehouse.jsx';
 import App from '../App.jsx';
+import { en } from './enText.js';
 
 const locationAssignSpy = vi.fn();
 Object.defineProperty(window, 'location', {
@@ -64,7 +65,7 @@ describe('unauthenticated bootstrap', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Sign in')).toBeInTheDocument();
+      expect(screen.getByText(en('Sign in'))).toBeInTheDocument();
     });
 
     const urls = fetchSpy.mock.calls.map(([u]) => (typeof u === 'string' ? u : u.url));
@@ -86,7 +87,7 @@ describe('unauthenticated bootstrap', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Sign in')).toBeInTheDocument();
+      expect(screen.getByText(en('Sign in'))).toBeInTheDocument();
     });
   });
 });

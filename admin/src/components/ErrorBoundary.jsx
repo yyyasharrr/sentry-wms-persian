@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import React from 'react';
 import { logBoundaryError } from '../utils/safeLogging';
 
@@ -32,9 +33,9 @@ class ErrorBoundary extends React.Component {
           borderRadius: '8px',
           margin: '1rem'
         }}>
-          <h2 style={{ color: '#8e2716' }}>Something went wrong</h2>
+          <h2 style={{ color: '#8e2716' }}>{T("Something went wrong")}</h2>
           <p style={{ color: '#666' }}>
-            {this.props.fallbackMessage || 'This section encountered an error. Try refreshing.'}
+            {this.props.fallbackMessage || T("This section encountered an error. Try refreshing.")}
           </p>
           <button
             onClick={this.reset}
@@ -47,7 +48,7 @@ class ErrorBoundary extends React.Component {
               cursor: 'pointer'
             }}
           >
-            Retry
+            {T("Retry")}
           </button>
         </div>
       );

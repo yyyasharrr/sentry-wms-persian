@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
@@ -37,7 +38,7 @@ export default function CycleCountApproval() {
     }));
     const res = await api.post('/admin/adjustments/review', { decisions: payload });
     if (res?.ok) {
-      setMessage(`Bin decisions submitted successfully`);
+      setMessage(TF("Bin decisions submitted successfully"));
       loadPending();
     } else {
       const data = await res?.json();
@@ -78,52 +79,52 @@ export default function CycleCountApproval() {
     return (Number(idA) || 0) - (Number(idB) || 0);
   });
 
-  const thStyle = { textAlign: 'left', padding: '6px 8px', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 };
+  const thStyle = { textAlign: 'start', padding: '6px 8px', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 };
   const tdStyle = { padding: '6px 8px' };
 
   return (
     <div>
-      <PageHeader title="Count Approvals" />
+      <PageHeader title={T("Count Approvals")} />
 
       {message && (
-        <div style={{ marginBottom: 12, fontSize: 13, color: 'var(--success)' }}>{message}</div>
+        <div style={{ marginBottom: 12, fontSize: 13, color: 'var(--success)' }}>{TMsg(message)}</div>
       )}
 
       {adjustments.length === 0 ? (
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No pending adjustments</p>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{T("No pending adjustments")}</p>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span>Sort by</span>
+            <span>{T("Sort by")}</span>
             <button
               className={`btn btn-sm${sortBy === 'count' ? ' btn-primary' : ''}`}
               onClick={() => setSortBy('count')}
             >
-              Count #
+              {T("Count #")}
             </button>
             <button
               className={`btn btn-sm${sortBy === 'bin' ? ' btn-primary' : ''}`}
               onClick={() => setSortBy('bin')}
             >
-              Bin
+              {T("Bin")}
             </button>
           </div>
           {sortedGroups.map(([countId, items]) => (
             <div key={countId} className="card" style={{ marginBottom: 16 }}>
               <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 12 }}>
-                Count #{countId} - {items[0].bin_code}
+                {T("Count #")}{countId} - {items[0].bin_code}
               </div>
               <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th style={thStyle}>SKU</th>
-                    <th style={thStyle}>Item Name</th>
-                    <th style={thStyle}>Bin</th>
-                    <th style={{ ...thStyle, textAlign: 'right' }}>Expected</th>
-                    <th style={{ ...thStyle, textAlign: 'right' }}>Scanned</th>
-                    <th style={{ ...thStyle, textAlign: 'right' }}>Variance</th>
-                    <th style={thStyle}>Counted By</th>
-                    <th style={thStyle}>Decision</th>
+                    <th style={thStyle}>{T("Item Name")}</th>
+                    <th style={thStyle}>{T("Bin")}</th>
+                    <th style={{ ...thStyle, textAlign: 'end' }}>{T("Expected")}</th>
+                    <th style={{ ...thStyle, textAlign: 'end' }}>{T("Scanned")}</th>
+                    <th style={{ ...thStyle, textAlign: 'end' }}>{T("Variance")}</th>
+                    <th style={thStyle}>{T("Counted By")}</th>
+                    <th style={thStyle}>{T("Decision")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -136,20 +137,20 @@ export default function CycleCountApproval() {
                         <td className="mono" style={tdStyle}>{a.sku}</td>
                         <td style={{ ...tdStyle, color: 'var(--text-secondary)' }}>{a.item_name}</td>
                         <td className="mono" style={tdStyle}>{a.bin_code}</td>
-                        <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{a.expected_quantity ?? '-'}</td>
-                        <td className="mono" style={{ ...tdStyle, textAlign: 'right' }}>{a.counted_quantity ?? '-'}</td>
-                        <td className="mono" style={{ ...tdStyle, textAlign: 'right', color: changeColor, fontWeight: 600 }}>{changeText}</td>
+                        <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{a.expected_quantity ?? '-'}</td>
+                        <td className="mono" style={{ ...tdStyle, textAlign: 'end' }}>{a.counted_quantity ?? '-'}</td>
+                        <td className="mono" style={{ ...tdStyle, textAlign: 'end', color: changeColor, fontWeight: 600 }}>{changeText}</td>
                         <td style={tdStyle}>{a.adjusted_by || '-'}</td>
                         <td style={tdStyle}>
-                          <label style={{ marginRight: 12, fontSize: 12, cursor: 'pointer' }}>
+                          <label style={{ marginInlineEnd: 12, fontSize: 12, cursor: 'pointer' }}>
                             <input
                               type="radio"
                               name={`decision-${a.adjustment_id}`}
                               checked={decisions[a.adjustment_id] === 'approve'}
                               onChange={() => setDecision(a.adjustment_id, 'approve')}
-                              style={{ marginRight: 4 }}
+                              style={{ marginInlineEnd: 4 }}
                             />
-                            Approve
+                            {T("Approve")}
                           </label>
                           <label style={{ fontSize: 12, cursor: 'pointer' }}>
                             <input
@@ -157,9 +158,9 @@ export default function CycleCountApproval() {
                               name={`decision-${a.adjustment_id}`}
                               checked={decisions[a.adjustment_id] === 'reject'}
                               onChange={() => setDecision(a.adjustment_id, 'reject')}
-                              style={{ marginRight: 4 }}
+                              style={{ marginInlineEnd: 4 }}
                             />
-                            Reject
+                            {T("Reject")}
                           </label>
                         </td>
                       </tr>
@@ -169,10 +170,10 @@ export default function CycleCountApproval() {
               </table>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                 <button className="btn btn-primary btn-sm" onClick={() => submitGroup(countId)} disabled={submitting}>
-                  {submitting ? 'Submitting...' : 'Submit'}
+                  {submitting ? T("Submitting...") : T("Submit")}
                 </button>
-                <button className="btn btn-sm" onClick={() => approveAll(countId)}>Approve All</button>
-                <button className="btn btn-sm" onClick={() => rejectAll(countId)}>Reject All</button>
+                <button className="btn btn-sm" onClick={() => approveAll(countId)}>{T("Approve All")}</button>
+                <button className="btn btn-sm" onClick={() => rejectAll(countId)}>{T("Reject All")}</button>
               </div>
             </div>
           ))}

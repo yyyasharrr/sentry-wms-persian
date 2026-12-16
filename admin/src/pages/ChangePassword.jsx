@@ -1,3 +1,4 @@
+import { T, TF, TMsg } from '../i18n.js';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
@@ -20,7 +21,7 @@ export default function ChangePassword() {
     setError('');
 
     if (newPassword !== confirmPassword) {
-      setError('New passwords do not match.');
+      setError(T("New passwords do not match."));
       return;
     }
 
@@ -75,17 +76,17 @@ export default function ChangePassword() {
             lineHeight: 1.4,
           }}
         >
-          <strong>First-time setup:</strong> please choose a new admin password before continuing.
+          <strong>{T("First-time setup:")}</strong> {T("please choose a new admin password before continuing.")}
         </div>
       )}
 
-      <h2 style={{ marginTop: 0, marginBottom: 20 }}>Change Password</h2>
+      <h2 style={{ marginTop: 0, marginBottom: 20 }}>{T("Change Password")}</h2>
 
-      {error && <div className="login-error" style={{ marginBottom: 16 }}>{error}</div>}
+      {error && <div className="login-error" style={{ marginBottom: 16 }}>{TMsg(error)}</div>}
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Current password</label>
+          <label>{T("Current password")}</label>
           <input
             className="form-input"
             type="password"
@@ -98,7 +99,7 @@ export default function ChangePassword() {
         </div>
 
         <div className="form-group">
-          <label>New password</label>
+          <label>{T("New password")}</label>
           <input
             className="form-input"
             type="password"
@@ -108,12 +109,12 @@ export default function ChangePassword() {
             required
           />
           <div style={{ fontSize: 12, color: 'rgba(0,0,0,0.55)', marginTop: 6 }}>
-            At least 8 characters, one letter and one digit. Cannot be "admin".
+            {T("At least 8 characters, one letter and one digit. Cannot be \"admin\".")}
           </div>
         </div>
 
         <div className="form-group">
-          <label>Confirm new password</label>
+          <label>{T("Confirm new password")}</label>
           <input
             className="form-input"
             type="password"
@@ -126,7 +127,7 @@ export default function ChangePassword() {
 
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Saving...' : 'Change password'}
+            {submitting ? T("Saving...") : T("Change password")}
           </button>
           {!forced && (
             <button
@@ -135,7 +136,7 @@ export default function ChangePassword() {
               onClick={() => navigate(-1)}
               disabled={submitting}
             >
-              Cancel
+              {T("Cancel")}
             </button>
           )}
         </div>

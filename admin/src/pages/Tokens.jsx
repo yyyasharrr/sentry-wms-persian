@@ -1,3 +1,5 @@
+import { formatDate } from '../utils/date.js';
+import { T, TF, TMsg } from '../i18n.js';
 import { useState, useEffect } from 'react';
 import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
@@ -7,8 +9,8 @@ import Modal from '../components/Modal.jsx';
 // Rotation badges computed server-side, rendered client-side.
 const ROTATION_BADGE = {
   none: null,
-  recommended: { label: 'rotation recommended', color: '#c49100' },
-  overdue: { label: 'rotation overdue', color: 'var(--danger)' },
+  recommended: { label: T("rotation recommended"), color: '#c49100' },
+  overdue: { label: T("rotation overdue"), color: 'var(--danger)' },
 };
 
 const STATUS_BADGE = {
@@ -60,13 +62,13 @@ function ScopeCheckboxList({ options, value, onChange, renderLabel, keyOf }) {
     <div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
         <button type="button" className="btn btn-sm" onClick={selectAll} disabled={allSelected}>
-          All
+          {T("All")}
         </button>
         <button type="button" className="btn btn-sm" onClick={selectNone} disabled={selected.size === 0}>
-          None
+          {T("None")}
         </button>
         <span style={{ fontSize: 12, color: 'var(--text-secondary)', alignSelf: 'center' }}>
-          {selected.size} / {allKeys.length} selected
+          {selected.size} / {allKeys.length} {T("selected")}
         </span>
       </div>
       <div
@@ -79,7 +81,7 @@ function ScopeCheckboxList({ options, value, onChange, renderLabel, keyOf }) {
         }}
       >
         {options.length === 0 ? (
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No options available.</span>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{T("No options available.")}</span>
         ) : (
           options.map((opt) => {
             const k = keyOf(opt);
@@ -154,7 +156,7 @@ export default function Tokens() {
       setTokens(data.tokens || []);
       setPageError('');
     } else {
-      setPageError('Failed to load tokens');
+      setPageError(T("Failed to load tokens"));
     }
     setLoading(false);
   }
@@ -218,7 +220,7 @@ export default function Tokens() {
 
   async function submitCreate() {
     setCreateError('');
-    if (!form.token_name.trim()) { setCreateError('Name is required'); return; }
+    if (!form.token_name.trim()) { setCreateError(T("Name is required")); return; }
 
     // #159: in advanced mode, parse text inputs at submit time so
     // the admin can tweak right up to the Create click. In
@@ -229,7 +231,7 @@ export default function Tokens() {
     if (form.advancedMode) {
       wh_ids = parseCsv(form.advancedWarehouseIds).map(s => Number(s)).filter(n => Number.isInteger(n) && n > 0);
       if (form.advancedWarehouseIds.trim() && wh_ids.length === 0) {
-        setCreateError('Warehouse IDs must be comma-separated positive integers');
+        setCreateError(T("Warehouse IDs must be comma-separated positive integers"));
         return;
       }
       event_types = parseCsv(form.advancedEventTypes);
@@ -262,7 +264,7 @@ export default function Tokens() {
     }
     if (form.mapping_override && form.inbound_resources.length === 0) {
       setCreateError(
-        'mapping_override capability only applies to inbound tokens.'
+        T("mapping_override capability only applies to inbound tokens.")
       );
       return;
     }
@@ -283,7 +285,7 @@ export default function Tokens() {
       setRevealAcked(false);
       load();
     } else {
-      setCreateError(body?.error || 'Failed to create token');
+      setCreateError(TMsg(body?.error) || 'Failed to create token');
     }
   }
 
@@ -295,7 +297,7 @@ export default function Tokens() {
       setRevealAcked(false);
       load();
     } else {
-      setPageError(body?.error || 'Rotation failed');
+      setPageError(TMsg(body?.error) || 'Rotation failed');
     }
   }
 
@@ -306,7 +308,7 @@ export default function Tokens() {
       load();
     } else {
       const body = await res?.json();
-      setPageError(body?.error || 'Revoke failed');
+      setPageError(TMsg(body?.error) || 'Revoke failed');
       setConfirmRevoke(null);
     }
   }
@@ -318,7 +320,7 @@ export default function Tokens() {
       load();
     } else {
       const body = await res?.json();
-      setPageError(body?.error || 'Delete failed');
+      setPageError(TMsg(body?.error) || 'Delete failed');
       setConfirmDelete(null);
     }
   }
@@ -336,10 +338,10 @@ export default function Tokens() {
   }
 
   const columns = [
-    { key: 'token_name', label: 'Name' },
+    { key: 'token_name', label: T("Name") },
     {
       key: 'status',
-      label: 'Status',
+      label: T("Status"),
       render: (r) => {
         const b = STATUS_BADGE[r.status];
         return b ? <Badge label={b.label} color={b.color} /> : r.status;
@@ -347,29 +349,29 @@ export default function Tokens() {
     },
     {
       key: 'rotation_status',
-      label: 'Rotation',
+      label: T("Rotation"),
       render: (r) => {
         const b = ROTATION_BADGE[r.rotation_status];
         if (!b) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
         return <Badge label={b.label} color={b.color} />;
       },
     },
-    { key: 'warehouse_ids', label: 'Warehouses', render: (r) => renderCsv(r.warehouse_ids) },
-    { key: 'event_types', label: 'Event types', render: (r) => renderCsv(r.event_types) },
-    { key: 'endpoints', label: 'Endpoints', render: (r) => renderCsv(r.endpoints) },
+    { key: 'warehouse_ids', label: T("Warehouses"), render: (r) => renderCsv(r.warehouse_ids) },
+    { key: 'event_types', label: T("Event types"), render: (r) => renderCsv(r.event_types) },
+    { key: 'endpoints', label: T("Endpoints"), render: (r) => renderCsv(r.endpoints) },
     {
       key: 'source_system',
-      label: 'Source',
+      label: T("Source"),
       render: (r) =>
         r.source_system
           ? <span className="mono" style={{ fontSize: 12 }}>{r.source_system}</span>
           : <span style={{ color: 'var(--text-secondary)' }}>—</span>,
     },
-    { key: 'inbound_resources', label: 'Inbound', render: (r) => renderCsv(r.inbound_resources) },
+    { key: 'inbound_resources', label: T("Inbound"), render: (r) => renderCsv(r.inbound_resources) },
     {
       key: 'expires_at',
-      label: 'Expires',
-      render: (r) => r.expires_at ? new Date(r.expires_at).toLocaleDateString() : '—',
+      label: T("Expires"),
+      render: (r) => r.expires_at ? formatDate(r.expires_at) : '—',
     },
     {
       key: 'actions',
@@ -377,11 +379,11 @@ export default function Tokens() {
       render: (r) => (
         <div style={{ display: 'flex', gap: 4 }}>
           <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); rotate(r); }}
-                  disabled={r.status !== 'active'} title="Rotate">↻</button>
+                  disabled={r.status !== 'active'} title={T("Rotate")}>↻</button>
           <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); setConfirmRevoke(r); }}
-                  disabled={r.status !== 'active'} title="Revoke">⊘</button>
+                  disabled={r.status !== 'active'} title={T("Revoke")}>⊘</button>
           <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); setConfirmDelete(r); }}
-                  aria-label="Delete" title="Delete">&#128465;</button>
+                  aria-label={T("Delete")} title={T("Delete")}>&#128465;</button>
         </div>
       ),
     },
@@ -389,33 +391,33 @@ export default function Tokens() {
 
   return (
     <div>
-      <PageHeader title="API tokens">
-        <button className="btn btn-primary" onClick={openCreate}>New token</button>
+      <PageHeader title={T("API tokens")}>
+        <button className="btn btn-primary" onClick={openCreate}>{T("New token")}</button>
       </PageHeader>
 
-      {pageError && <div className="form-error" style={{ marginBottom: 12 }}>{pageError}</div>}
+      {pageError && <div className="form-error" style={{ marginBottom: 12 }}>{TMsg(pageError)}</div>}
 
       <DataTable
         rowKey="token_id"
         columns={columns}
         data={tokens}
-        emptyMessage={loading ? 'Loading…' : 'No API tokens issued yet'}
+        emptyMessage={loading ? T("Loading…") : T("No API tokens issued yet")}
       />
 
       {showCreate && (
         <Modal
-          title="New API token"
+          title={T("New API token")}
           onClose={() => setShowCreate(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowCreate(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submitCreate}>Create</button>
+              <button className="btn" onClick={() => setShowCreate(false)}>{T("Cancel")}</button>
+              <button className="btn btn-primary" onClick={submitCreate}>{T("Create")}</button>
             </>
           }
         >
           {createError && <div className="form-error" style={{ marginBottom: 12 }}>{createError}</div>}
           <div className="form-group">
-            <label>Name</label>
+            <label>{T("Name")}</label>
             <input
               className="form-input"
               value={form.token_name}
@@ -429,7 +431,7 @@ export default function Tokens() {
           {!form.advancedMode && (
             <>
               <div className="form-group">
-                <label>Warehouses</label>
+                <label>{T("Warehouses")}</label>
                 <ScopeCheckboxList
                   options={warehouses}
                   value={form.warehouse_ids}
@@ -443,11 +445,11 @@ export default function Tokens() {
                   )}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Empty selection denies access to every warehouse.
+                  {T("Empty selection denies access to every warehouse.")}
                 </div>
               </div>
               <div className="form-group">
-                <label>Event types</label>
+                <label>{T("Event types")}</label>
                 <ScopeCheckboxList
                   options={scopeCatalog.event_types}
                   value={form.event_types}
@@ -456,11 +458,11 @@ export default function Tokens() {
                   renderLabel={(t) => <span className="mono">{t}</span>}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Empty selection denies every event_type.
+                  {T("Empty selection denies every event_type.")}
                 </div>
               </div>
               <div className="form-group">
-                <label>Endpoints</label>
+                <label>{T("Endpoints")}</label>
                 <ScopeCheckboxList
                   options={scopeCatalog.endpoints}
                   value={form.endpoints}
@@ -469,7 +471,7 @@ export default function Tokens() {
                   renderLabel={(s) => <span className="mono">{s}</span>}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Outbound v1 routes. Leave empty for an inbound-only token.
+                  {T("Outbound v1 routes. Leave empty for an inbound-only token.")}
                 </div>
               </div>
 
@@ -478,15 +480,15 @@ export default function Tokens() {
                   /admin/scope-catalog; admins cannot type a value the
                   FK would reject. */}
               <div className="form-group" style={{ marginTop: 12, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-                <label htmlFor="token-source-system">Source system (inbound)</label>
+                <label htmlFor="token-source-system">{T("Source system (inbound)")}</label>
                 <select
                   id="token-source-system"
-                  aria-label="Source system"
+                  aria-label={T("Source system")}
                   className="form-input"
                   value={form.source_system}
                   onChange={(e) => setForm((f) => ({ ...f, source_system: e.target.value }))}
                 >
-                  <option value="">— None (outbound-only token) —</option>
+                  <option value="">{T("— None (outbound-only token) —")}</option>
                   {scopeCatalog.source_systems.map((s) => (
                     <option key={s.source_system} value={s.source_system}>
                       {s.source_system} ({s.kind})
@@ -494,12 +496,11 @@ export default function Tokens() {
                   ))}
                 </select>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Required for inbound tokens. New entries land via the
-                  operator SQL recipe at docs/runbooks/inbound-source-systems.md.
+                  {T("Required for inbound tokens. New entries land via the operator SQL recipe at docs/runbooks/inbound-source-systems.md.")}
                 </div>
               </div>
               <div className="form-group">
-                <label>Inbound resources</label>
+                <label>{T("Inbound resources")}</label>
                 <ScopeCheckboxList
                   options={scopeCatalog.inbound_resources}
                   value={form.inbound_resources}
@@ -508,8 +509,7 @@ export default function Tokens() {
                   renderLabel={(s) => <span className="mono">{s}</span>}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Inbound resource scope. Required when Source system is set.
-                  Empty selection denies every inbound resource.
+                  {T("Inbound resource scope. Required when Source system is set. Empty selection denies every inbound resource.")}
                 </div>
               </div>
               <div className="form-group">
@@ -519,11 +519,10 @@ export default function Tokens() {
                     checked={form.mapping_override}
                     onChange={(e) => setForm((f) => ({ ...f, mapping_override: e.target.checked }))}
                   />
-                  <span>Allow mapping_overrides (capability flag)</span>
+                  <span>{T("Allow mapping_overrides (capability flag)")}</span>
                 </label>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Reserved for v1.7.1. Granting this capability has no effect in
-                  v1.7.0; requests with mapping_overrides return 403 regardless.
+                  {T("Reserved for v1.7.1. Granting this capability has no effect in v1.7.0; requests with mapping_overrides return 403 regardless.")}
                 </div>
               </div>
             </>
@@ -538,15 +537,15 @@ export default function Tokens() {
                 type="checkbox"
                 checked={form.advancedMode}
                 onChange={toggleAdvanced}
-                aria-label="Advanced: paste comma-separated values"
+                aria-label={T("Advanced: paste comma-separated values")}
               />
-              <span style={{ fontSize: 13 }}>Advanced: paste comma-separated values</span>
+              <span style={{ fontSize: 13 }}>{T("Advanced: paste comma-separated values")}</span>
             </label>
           </div>
           {form.advancedMode && (
             <>
               <div className="form-group">
-                <label>Warehouse IDs</label>
+                <label>{T("Warehouse IDs")}</label>
                 <input
                   className="form-input"
                   value={form.advancedWarehouseIds}
@@ -554,11 +553,11 @@ export default function Tokens() {
                   placeholder="1, 2"
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Comma-separated integer IDs. Empty = no warehouse access.
+                  {T("Comma-separated integer IDs. Empty = no warehouse access.")}
                 </div>
               </div>
               <div className="form-group">
-                <label>Event types</label>
+                <label>{T("Event types")}</label>
                 <input
                   className="form-input"
                   value={form.advancedEventTypes}
@@ -567,7 +566,7 @@ export default function Tokens() {
                 />
               </div>
               <div className="form-group">
-                <label>Endpoints</label>
+                <label>{T("Endpoints")}</label>
                 <input
                   className="form-input"
                   value={form.advancedEndpoints}
@@ -575,7 +574,7 @@ export default function Tokens() {
                   placeholder="events.poll, snapshot.inventory"
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Required. Comma-separated slugs; the token can hit only the v1 routes listed.
+                  {T("Required. Comma-separated slugs; the token can hit only the v1 routes listed.")}
                 </div>
               </div>
             </>
@@ -585,23 +584,21 @@ export default function Tokens() {
 
       {reveal && (
         <Modal
-          title={reveal.kind === 'issued' ? 'Token issued' : 'Token rotated'}
+          title={reveal.kind === 'issued' ? T("Token issued") : T("Token rotated")}
           onClose={() => { /* reveal modal must be explicitly acknowledged */ }}
           footer={
             <button
               className="btn btn-primary"
               onClick={() => setReveal(null)}
               disabled={!revealAcked}
-              title={revealAcked ? 'Close' : 'Confirm you have saved the token first'}
+              title={revealAcked ? T("Close") : T("Confirm you have saved the token first")}
             >
-              Close
+              {T("Close")}
             </button>
           }
         >
           <p style={{ fontSize: 13, fontWeight: 600 }}>
-            {reveal.token_name}: this value is shown exactly once. Copy it to
-            your connector's configuration now. Sentry stores only the hash;
-            if you lose this value you must rotate.
+            {reveal.token_name}{T(": this value is shown exactly once. Copy it to your connector's configuration now. Sentry stores only the hash; if you lose this value you must rotate.")}
           </p>
           <div style={{
             background: 'var(--surface-muted)',
@@ -616,7 +613,7 @@ export default function Tokens() {
             {reveal.token}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button className="btn" onClick={copyToken}>Copy to clipboard</button>
+            <button className="btn" onClick={copyToken}>{T("Copy to clipboard")}</button>
           </div>
           <div className="form-group" style={{ marginTop: 16 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
@@ -625,7 +622,7 @@ export default function Tokens() {
                 checked={revealAcked}
                 onChange={(e) => setRevealAcked(e.target.checked)}
               />
-              I have saved this token in a secure location.
+              {T("I have saved this token in a secure location.")}
             </label>
           </div>
         </Modal>
@@ -633,42 +630,36 @@ export default function Tokens() {
 
       {confirmRevoke && (
         <Modal
-          title="Revoke token"
+          title={T("Revoke token")}
           onClose={() => setConfirmRevoke(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmRevoke(null)}>Cancel</button>
+              <button className="btn" onClick={() => setConfirmRevoke(null)}>{T("Cancel")}</button>
               <button className="btn btn-primary" style={{ background: 'var(--copper)' }}
-                      onClick={() => revoke(confirmRevoke)}>Revoke</button>
+                      onClick={() => revoke(confirmRevoke)}>{T("Revoke")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13, fontWeight: 600 }}>
-            Revoke {confirmRevoke.token_name}? The token stops authenticating
-            within seconds across every API worker (Redis pubsub eviction);
-            the 60-second cache TTL is the backstop if the pubsub channel
-            is unavailable. The row remains in the list with status=revoked;
-            delete it separately when you want it removed.
+            {T("Revoke")} {confirmRevoke.token_name}{T("? The token stops authenticating within seconds across every API worker (Redis pubsub eviction); the 60-second cache TTL is the backstop if the pubsub channel is unavailable. The row remains in the list with status=revoked; delete it separately when you want it removed.")}
           </p>
         </Modal>
       )}
 
       {confirmDelete && (
         <Modal
-          title="Delete token"
+          title={T("Delete token")}
           onClose={() => setConfirmDelete(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmDelete(null)}>Cancel</button>
+              <button className="btn" onClick={() => setConfirmDelete(null)}>{T("Cancel")}</button>
               <button className="btn btn-primary" style={{ background: 'var(--copper)' }}
-                      onClick={() => del(confirmDelete)}>Delete</button>
+                      onClick={() => del(confirmDelete)}>{T("Delete")}</button>
             </>
           }
         >
           <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--danger)' }}>
-            Permanently delete {confirmDelete.token_name}? This removes the
-            row entirely. Prefer Revoke if you only need to stop access;
-            revoked rows preserve the audit trail.
+            {T("Permanently delete")} {confirmDelete.token_name}{T("? This removes the row entirely. Prefer Revoke if you only need to stop access; revoked rows preserve the audit trail.")}
           </p>
         </Modal>
       )}

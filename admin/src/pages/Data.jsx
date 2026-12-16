@@ -1,3 +1,4 @@
+import { T, TF } from '../i18n.js';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 
@@ -13,10 +14,10 @@ import { useAuth } from '../auth.jsx';
 // permission so granular access keeps working.
 
 const TABS = [
-  { to: 'warehouses', label: 'Warehouses', pageKey: 'warehouses' },
-  { to: 'bins', label: 'Bins', pageKey: 'bins' },
-  { to: 'zones', label: 'Zones', pageKey: 'zones' },
-  { to: 'preferred-bins', label: 'Preferred Bins', pageKey: 'preferred-bins' },
+  { to: 'warehouses', label: T("Warehouses"), pageKey: 'warehouses' },
+  { to: 'bins', label: T("Bins"), pageKey: 'bins' },
+  { to: 'zones', label: T("Zones"), pageKey: 'zones' },
+  { to: 'preferred-bins', label: T("Preferred Bins"), pageKey: 'preferred-bins' },
 ];
 
 export default function Data() {
@@ -36,7 +37,7 @@ export default function Data() {
     if (visibleTabs.length === 0) {
       return (
         <div style={{ padding: 24, color: 'var(--text-secondary)' }}>
-          No warehouse-data pages granted to your account.
+          {T("No warehouse-data pages granted to your account.")}
         </div>
       );
     }

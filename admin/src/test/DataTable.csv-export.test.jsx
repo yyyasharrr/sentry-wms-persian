@@ -18,6 +18,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import DataTable from '../components/DataTable.jsx';
+import { en } from './enText.js';
 
 function StatusTag({ status }) {
   return <span data-testid={`status-${status}`}>{status}</span>;
@@ -74,7 +75,7 @@ describe('DataTable CSV export', () => {
       { po_number: 'PO-002', status: 'RECEIVED' },
     ];
     const { getByText } = renderTable(columns, data);
-    const csv = captureExportedCsv(getByText('Export CSV'));
+    const csv = captureExportedCsv(getByText(en('Export CSV')));
 
     expect(csv).toContain('Status');
     expect(csv).toContain('OPEN');
@@ -93,7 +94,7 @@ describe('DataTable CSV export', () => {
     ];
     const data = [{ sku: 'A-1', on_hand: 10, committed: 3 }];
     const { getByText } = renderTable(columns, data);
-    const csv = captureExportedCsv(getByText('Export CSV'));
+    const csv = captureExportedCsv(getByText(en('Export CSV')));
 
     expect(csv).toContain('7');
     expect(csv).not.toContain('[object Object]');
@@ -111,7 +112,7 @@ describe('DataTable CSV export', () => {
     ];
     const data = [{ sku: 'A-1', status: 'OPEN' }];
     const { getByText } = renderTable(columns, data);
-    const csv = captureExportedCsv(getByText('Export CSV'));
+    const csv = captureExportedCsv(getByText(en('Export CSV')));
 
     expect(csv).toContain('STATUS[OPEN]');
     expect(csv).not.toContain('[object Object]');
@@ -124,7 +125,7 @@ describe('DataTable CSV export', () => {
     ];
     const data = [{ sku: 'A-1', status: 'CLOSED' }];
     const { getByText } = renderTable(columns, data);
-    const csv = captureExportedCsv(getByText('Export CSV'));
+    const csv = captureExportedCsv(getByText(en('Export CSV')));
 
     expect(csv).toContain('CLOSED');
   });

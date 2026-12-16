@@ -11,6 +11,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
+import { en } from './enText.js';
 
 // Suppress console.error noise from React's error boundary logging
 beforeEach(() => {
@@ -35,7 +36,7 @@ describe('ErrorBoundary', () => {
         <GoodChild />
       </ErrorBoundary>
     );
-    expect(screen.getByText('All good')).toBeTruthy();
+    expect(screen.getByText(en('All good'))).toBeTruthy();
   });
 
   it('catches error and shows fallback UI', () => {
@@ -44,9 +45,9 @@ describe('ErrorBoundary', () => {
         <ProblemChild />
       </ErrorBoundary>
     );
-    expect(screen.getByText('Something went wrong')).toBeTruthy();
-    expect(screen.getByText('This section encountered an error. Try refreshing.')).toBeTruthy();
-    expect(screen.getByText('Retry')).toBeTruthy();
+    expect(screen.getByText(en('Something went wrong'))).toBeTruthy();
+    expect(screen.getByText(en('This section encountered an error. Try refreshing.'))).toBeTruthy();
+    expect(screen.getByText(en('Retry'))).toBeTruthy();
   });
 
   it('shows custom fallbackMessage', () => {
@@ -55,7 +56,7 @@ describe('ErrorBoundary', () => {
         <ProblemChild />
       </ErrorBoundary>
     );
-    expect(screen.getByText('Could not load inventory.')).toBeTruthy();
+    expect(screen.getByText(en('Could not load inventory.'))).toBeTruthy();
   });
 
   it('resets error state when Retry is clicked', () => {
@@ -74,12 +75,12 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
 
-    expect(screen.getByText('Something went wrong')).toBeTruthy();
+    expect(screen.getByText(en('Something went wrong'))).toBeTruthy();
 
     // Fix the child before clicking retry
     shouldThrow = false;
-    fireEvent.click(screen.getByText('Retry'));
+    fireEvent.click(screen.getByText(en('Retry')));
 
-    expect(screen.getByText('Recovered')).toBeTruthy();
+    expect(screen.getByText(en('Recovered'))).toBeTruthy();
   });
 });
