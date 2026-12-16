@@ -61,6 +61,14 @@ os.environ.setdefault(
 # does not break tests that don't exercise the publish surface.
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 
+# TEMPORARY dev switch: never let a developer's local .env (which
+# app.py's load_dotenv() picks up from the repo root) turn auth off
+# inside the test suite -- the auth tests rely on real 401/403 paths.
+# Assigned directly (not setdefault) because a shell that sourced .env
+# would otherwise leak SENTRY_AUTH_DISABLED=true into the whole run.
+# Tests for the switch itself override this with monkeypatch.setenv.
+os.environ["SENTRY_AUTH_DISABLED"] = "false"
+
 _tests_dir = os.path.dirname(os.path.abspath(__file__))
 _api_dir = os.path.join(_tests_dir, "..")
 sys.path.insert(0, os.path.abspath(_api_dir))

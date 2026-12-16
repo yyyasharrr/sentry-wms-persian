@@ -39,6 +39,62 @@ FORCED_CHANGE_ALLOWED_ENDPOINTS = frozenset({
 })
 
 
+def auth_disabled() -> bool:
+    """TEMPORARY dev switch: SENTRY_AUTH_DISABLED=true bypasses the
+    cookie/JWT login wall on @require_auth routes.
+
+    Read from the environment on every request (never cached at import)
+    so flipping the flag in .env takes effect on the next request without
+    a code change. The boot guard in api/app.py refuses to start when
+    this is combined with FLASK_ENV=production, so the switch cannot
+    accidentally ship to a real deployment.
+
+    Scope: only @require_auth (admin panel + mobile JWT routes) is
+    affected. @require_wms_token routes (/api/v1/events, /api/v1/inbound,
+    /api/v1/snapshot, dockd, POS) keep their X-WMS-Token checks -- those
+    are machine-to-machine integrations, not the panel login.
+    """
+    return os.getenv("SENTRY_AUTH_DISABLED", "").strip().lower() in (
+        "true",
+        "1",
+        "yes",
+    )
+
+
+def _disabled_auth_user():
+    """Return the synthetic admin identity used while auth is disabled.
+
+    Loads the first active ADMIN account so every downstream handler
+    (audit-log attribution, warehouse filters, /auth/me) still sees a
+    real user row. Returns None when no active admin exists -- the
+    caller then fails closed with 503 rather than guessing an identity.
+    """
+    import models.database as _db
+
+    db = _db.SessionLocal()
+    try:
+        row = db.execute(
+            text(
+                "SELECT user_id, username, role, warehouse_id, warehouse_ids "
+                "FROM users WHERE is_active = TRUE AND role = 'ADMIN' "
+                "ORDER BY user_id LIMIT 1"
+            )
+        ).fetchone()
+    finally:
+        db.close()
+    if not row:
+        return None
+    return {
+        "user_id": row.user_id,
+        "username": row.username,
+        "role": row.role,
+        "warehouse_id": row.warehouse_id,
+        "warehouse_ids": list(row.warehouse_ids) if row.warehouse_ids else [],
+        "allowed_pages": None,  # ADMIN sentinel -> every page permission passes
+        "auth_disabled": True,
+    }
+
+
 def _extract_token():
     """Return (token, source) where source is 'header' or 'cookie', or (None, None)."""
     auth_header = request.headers.get("Authorization")
@@ -53,6 +109,21 @@ def _extract_token():
 def require_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
+        # TEMPORARY (SENTRY_AUTH_DISABLED=true): skip token/CSRF/forced-
+        # password checks and run the request as the first active ADMIN.
+        # Combined with FLASK_ENV=production the app refuses to boot
+        # (see the guard in api/app.py), so this can only be enabled on
+        # a dev / demo machine.
+        if auth_disabled():
+            synthetic = _disabled_auth_user()
+            if synthetic is None:
+                return jsonify({
+                    "error": "auth_disabled_no_admin",
+                    "message": "SENTRY_AUTH_DISABLED is on but no active ADMIN user exists",
+                }), 503
+            g.current_user = synthetic
+            return f(*args, **kwargs)
+
         token, source = _extract_token()
         if not token:
             return jsonify({"error": "Unauthorized"}), 401

@@ -243,6 +243,9 @@ def me():
         allowed_pages = [k for k in all_keys if k not in override_set]
         allowed_overrides = [k for k in all_keys if k in override_set]
 
+    from middleware.auth_middleware import auth_disabled
+    disabled = auth_disabled()
+
     return jsonify({
         "user_id": row.user_id,
         "username": row.username,
@@ -253,7 +256,12 @@ def me():
         "allowed_pages": allowed_pages,
         "allowed_overrides": allowed_overrides,
         "require_packing": require_packing,
-        "must_change_password": bool(row.must_change_password),
+        # While SENTRY_AUTH_DISABLED=true the forced-change screen must not
+        # block the demo: the synthetic admin bypasses it server-side (the
+        # middleware returns before the must_change_password check), so
+        # mirror that here instead of bouncing the SPA to /change-password.
+        "must_change_password": False if disabled else bool(row.must_change_password),
+        "auth_disabled": disabled,
     })
 
 

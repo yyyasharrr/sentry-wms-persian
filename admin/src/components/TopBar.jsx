@@ -257,9 +257,19 @@ export default function TopBar({ forced = false }) {
               <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>{user?.role}</div>
             </div>
             <div className="topbar-dropdown-divider" />
-            <button className="topbar-dropdown-item" onClick={logout}>
-              Logout
-            </button>
+            {user?.auth_disabled ? (
+              // TEMPORARY: SENTRY_AUTH_DISABLED=true is active on the API.
+              // Logging out would be a no-op (the synthetic admin is
+              // re-issued on the next request), so show a clear badge
+              // instead of a dead Logout button.
+              <div className="topbar-dropdown-item" style={{ cursor: 'default', color: '#f0b35a' }}>
+                Auth disabled (dev mode)
+              </div>
+            ) : (
+              <button className="topbar-dropdown-item" onClick={logout}>
+                Logout
+              </button>
+            )}
           </div>
         )}
       </div>

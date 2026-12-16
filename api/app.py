@@ -99,6 +99,32 @@ def create_app():
             raise RuntimeError(message)
         logger.critical("ACK via SENTRY_ALLOW_OPEN_BIND=1: %s", message)
 
+    # TEMPORARY dev switch: SENTRY_AUTH_DISABLED=true bypasses the
+    # cookie/JWT login wall on @require_auth routes (see
+    # middleware/auth_middleware.py). Refuse to boot the moment it is
+    # combined with FLASK_ENV=production -- an auth-bypass flag must
+    # never reach a real deployment by accident. Unset the flag (or set
+    # it to "false") to restore normal login.
+    auth_disabled_flag = os.getenv("SENTRY_AUTH_DISABLED", "").strip().lower() in (
+        "true",
+        "1",
+        "yes",
+    )
+    flask_env = os.getenv("FLASK_ENV", "").strip().lower()
+    if auth_disabled_flag and flask_env == "production":
+        raise RuntimeError(
+            "SENTRY_AUTH_DISABLED=true is a temporary development switch and "
+            "refuses to boot with FLASK_ENV=production. Unset "
+            "SENTRY_AUTH_DISABLED (or set it to false) to restore the normal "
+            "login flow, or run with FLASK_ENV=development for a local demo."
+        )
+    if auth_disabled_flag:
+        logger.critical(
+            "SENTRY_AUTH_DISABLED is ACTIVE: @require_auth routes run as the "
+            "first active ADMIN without login. Temporary dev switch -- unset "
+            "it to restore authentication."
+        )
+
     if proxy_fix_active:
         # One proxy hop is the standard nginx / Caddy / Traefik / ALB
         # shape. Deployments that terminate TLS at multiple proxies in
